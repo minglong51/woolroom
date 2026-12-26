@@ -20,6 +20,8 @@ def build_trace_scene_cue(trace: dict[str, Any] | None, current_user_id: str | N
     # The trace→cue vocabulary lives in app/room_contract.py (TRACE_CUE_MAP).
     # Design note that shaped it: a partner's stroke brushes the nap of the
     # coat — the pet itself carries the trace, not the rug.
+    if event_type == "heart":
+        event_type = "message"
     cue = TRACE_CUE_MAP.get(event_type)
     if not cue:
         return None

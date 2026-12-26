@@ -38,6 +38,7 @@ export const sceneMethods = {
       eventQueue: [],
       eventDraining: false,
       pendingStashEventId: null,
+      stashResponses: new Map(),
       ballResetTimer: null,
       seenEventIds: new Set(),
       seenEventOrder: [],
@@ -53,7 +54,8 @@ export const sceneMethods = {
     const scene = document.getElementById("wool-scene");
     if (!scene) return;
     this._woolApplyHour();
-    this._woolHourTimer = setInterval(() => this._woolApplyHour(), 60000);
+    this._woolHourTimer = setInterval(() => this._woolApplyHour(), 10000);
+    document.addEventListener("visibilitychange", () => this._woolApplyHour());
     this._woolBindDog(scene);
     if (this.pet && !this.guest) {
       await Promise.all([this._woolLoadShelf(), this._woolLoadNotes()]);
@@ -103,15 +105,15 @@ export const sceneMethods = {
   _woolApplyHour() {
     const scene = document.getElementById("wool-scene");
     if (!scene) return;
-    const h = this.currentHour ?? (new Date().getHours() + new Date().getMinutes() / 60);
+    const h = this.roomHour();
     const band = h >= 7 && h < 17 ? "day" : (h >= 17 && h < 21) || (h >= 5 && h < 7) ? "dusk" : "night";
     scene.dataset.time = band;
-    scene.classList.toggle("dogsleep", h >= 23 || h < 5);
+    this.roomAsleep = h >= 23 || h < 5;
+    scene.classList.toggle("dogsleep", this.roomAsleep);
   },
   woolIsNight() {
     // "Night" for behavior = the cat is down for the night, not room light.
-    const scene = document.getElementById("wool-scene");
-    return scene ? scene.classList.contains("dogsleep") : false;
+    return this.roomAsleep;
   },
 
   // ---- idle: sparse ambient aliveness, never a metronome ----
@@ -397,6 +399,10 @@ export const sceneMethods = {
     this._woolSay(this.voice?.wool?.lump_joke || "", 4500);
     this._woolFlash("sideeye", 1600);
   },
+  dismissCue(kind) {
+    this[kind + "Known"] = true;
+    try { localStorage.setItem("woolroom_" + kind + "_known", "1"); } catch (_) {}
+  },
   woolLampTap(who) {
     if (who === "self") {
       if (this.woolHearts.length) {
@@ -416,6 +422,7 @@ export const sceneMethods = {
       this._woolSay(this.voice?.wool?.lamp_self_known || "", 3000);
       return;
     }
+    this.dismissCue("lamp");
     const heart = document.getElementById("lamp-heart");
     if (heart) {
       heart.classList.remove("show");

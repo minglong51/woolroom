@@ -85,7 +85,7 @@
      is constructed — having BOTH ran the entire boot flow twice (verified
      2026-07-28: init ×2 → /api/me ×2, /api/quirks ×2, /api/memory ×2,
      /api/unseen-notes ×2, two 60s hour timers). -->
-<main x-data="woolroom()" class="root"
+<main x-data="woolroom()" class="root" :class="{ 'in-room': view === 'scene' }"
       @keydown.escape.window="showMemory = false; showSettings = false; showComposer = false">
 
   <!-- Landing: no cookie yet. -->
@@ -294,7 +294,7 @@
            state: a playful MOOD shows in the hop gait, not permanent squint -->
       <div id="wool-scene" data-time="day" :data-coat="pet?.coat || 'red'"
            :data-species="pet?.species || 'cat'"
-           :class="{ ...woolTraceClasses(), ...woolPoseClasses(), [`state-${animState}`]: true, sleeping: animState === 'sleeping', 'partner-arrived': partnerArrivedFlash, 'guest-notice': guestNoticeFlash, hungry: !!pet?.hungry && !guest }"
+           :class="{ ...woolTraceClasses(), ...woolPoseClasses(), [`state-${animState}`]: true, sleeping: animState === 'sleeping', hosting: pet?.visit?.role === 'host', 'partner-arrived': partnerArrivedFlash, 'guest-notice': guestNoticeFlash, hungry: !!pet?.hungry && !guest }"
            :style="dogRigStyle() + '; ' + figureCoatStyle() + '; ' + woolTraceStyle()">
         <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -373,7 +373,7 @@
             <!-- a ♥ pressed here while you were away waits until you touch the lamp -->
             <g class="heartg heartwait" x-show="woolHearts.length" x-cloak>
               <path d="M53 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
-                fill="#c9a76a" opacity=".55"/>
+                fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
             </g>
             <rect x="32" y="290" width="42" height="56" rx="4" fill="none" stroke="#5a4636" stroke-width="2.8"/>
             <path d="M53 290 v56 M32 318 h42" stroke="#5a4636" stroke-width="2.2"/>
@@ -385,7 +385,7 @@
           </g>
           <g class="lamp lamp-partner" x-show="!guest" :data-state="woolPartnerLampState()"
              @click="woolLampTap('partner')" @keydown.enter.prevent="woolLampTap('partner')" @keydown.space.prevent="woolLampTap('partner')" role="button" tabindex="0"
-             aria-label="their lamp — tap to send a warm thought">
+             aria-label="their lamp — tap to send a heart">
             <ellipse class="glowpool" cx="348" cy="400" rx="76" ry="52" fill="url(#lamppool)"/>
             <g class="flareg"><rect x="326" y="288" width="46" height="60" rx="5" fill="none" stroke="#ffd9a0" stroke-width="3"/></g>
             <rect x="328" y="290" width="42" height="56" rx="4" fill="#efe4cb"/>
@@ -397,7 +397,7 @@
             <rect x="361" y="346" width="6" height="7" fill="#5a4636"/>
             <g id="lamp-heart" class="heartg">
               <path d="M349 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
-                fill="#c9a76a" opacity=".55"/>
+                fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
             </g>
             <text x="349" y="368" class="lampname" text-anchor="middle"
                   x-text="(partnerDisplayNames()[0] || 'them').toLowerCase()"></text>
@@ -434,7 +434,7 @@
 
           <!-- leash by the door edge: tap = walk -->
           <g class="leashg hotspot" @click="woolWalk()" @keydown.enter.prevent="woolWalk()" @keydown.space.prevent="woolWalk()" role="button" :tabindex="guest ? -1 : 0" :aria-disabled="guest" aria-label="the leash — tap to walk">
-            <circle cx="386" cy="252" r="12" fill="transparent"/>
+            <circle cx="370" cy="262" r="30" fill="transparent"/>
             <circle cx="386" cy="246" r="5" fill="none" stroke="#8a7f6b" stroke-width="2.4"/>
             <path d="M386 251 q-2 20 0 38" stroke="#8a7f6b" stroke-width="3" fill="none" stroke-linecap="round"/>
           </g>
@@ -446,7 +446,7 @@
              :class="{ doorpulse: doorUndiscovered() }" :data-state="doorState()"
              @click="woolDoorTap()" @keydown.enter.prevent="woolDoorTap()" @keydown.space.prevent="woolDoorTap()"
              role="button" tabindex="0"
-             :aria-label="'the door to ' + (pet?.sibling?.name || 'the other room') + ' — tap to visit, double-tap to bring ' + (pet?.name || 'them') + ' along'">
+             :aria-label="'the door to ' + (pet?.sibling?.name || 'the other room') + ' — tap to visit, double-tap to send ' + (pet?.name || 'them') + ' next door'">
             <circle cx="63" cy="222" r="38" fill="transparent"/>
             <ellipse class="doorglow" cx="63" cy="270" rx="34" ry="7" fill="url(#lamppool)"/>
             <path d="M38 268 V200 c0 -24 50 -24 50 0 V268 Z" fill="#c9b393" stroke="#f4ecdc" stroke-width="2.2" stroke-dasharray="6 5"/>
@@ -494,7 +494,7 @@
                When the pet is hungry the bowl glows softly and dashed
                kibble outlines ask to be filled. -->
           <g class="bowlg hotspot" @click="woolFeed()" @keydown.enter.prevent="woolFeed()" @keydown.space.prevent="woolFeed()" role="button" :tabindex="guest ? -1 : 0" :aria-disabled="guest" aria-label="the bowl — tap to feed">
-            <circle cx="76" cy="464" r="28" fill="transparent"/>
+            <circle cx="76" cy="464" r="30" fill="transparent"/>
             <ellipse class="bowlglow" cx="76" cy="462" rx="34" ry="18" fill="url(#lamppool)"/>
             <ellipse cx="76" cy="464" rx="24" ry="9" fill="#8a715c"/>
             <ellipse cx="76" cy="460" rx="23" ry="7.5" fill="#6e5a48"/>
@@ -511,7 +511,7 @@
 
           <!-- ball: tap = play -->
           <g id="roomball" class="ballg hotspot" @click="woolPlay()" @keydown.enter.prevent="woolPlay()" @keydown.space.prevent="woolPlay()" role="button" :tabindex="guest ? -1 : 0" :aria-disabled="guest" aria-label="the ball — tap to play">
-            <circle cx="310" cy="460" r="18" fill="transparent"/>
+            <circle cx="310" cy="460" r="30" fill="transparent"/>
             <circle cx="310" cy="460" r="12" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.6"/>
             <path d="M301 454 q9 6 18 0 M301 466 q9 -6 18 0" stroke="#b3a58e" stroke-width="1.4" fill="none"/>
           </g>
@@ -533,21 +533,21 @@
                @click="woolNoteTap(woolNotes[0])" @keydown.enter.prevent="woolNoteTap(woolNotes[0])" @keydown.space.prevent="woolNoteTap(woolNotes[0])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
               <circle r="14" fill="transparent"/>
               <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-8 -6 l5 5 l-5 0 Z" fill="#d3c5a4"/>
+              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
               <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
             </g>
             <g class="hotspot notepaper" transform="translate(124 386) rotate(8)" x-show="woolNotes[1]"
                @click="woolNoteTap(woolNotes[1])" @keydown.enter.prevent="woolNoteTap(woolNotes[1])" @keydown.space.prevent="woolNoteTap(woolNotes[1])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
               <circle r="14" fill="transparent"/>
               <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-8 -6 l5 5 l-5 0 Z" fill="#d3c5a4"/>
+              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
               <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
             </g>
             <g class="hotspot notepaper" transform="translate(98 400) rotate(-6)" x-show="woolNotes[2]"
                @click="woolNoteTap(woolNotes[2])" @keydown.enter.prevent="woolNoteTap(woolNotes[2])" @keydown.space.prevent="woolNoteTap(woolNotes[2])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
               <circle r="14" fill="transparent"/>
               <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-8 -6 l5 5 l-5 0 Z" fill="#d3c5a4"/>
+              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
               <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
             </g>
           </g>
@@ -593,8 +593,8 @@
             <rect width="400" height="520" fill="#ffb56a" opacity=".18" style="mix-blend-mode:soft-light"/>
           </g>
           <g class="light-night lightlayer">
-            <rect width="400" height="520" fill="#25304d" opacity=".34" style="mix-blend-mode:multiply"/>
-            <rect width="400" height="520" fill="#1c2740" opacity=".12"/>
+            <rect width="400" height="520" fill="#25304d" opacity=".19" style="mix-blend-mode:multiply"/>
+            <rect width="400" height="520" fill="#1c2740" opacity=".04"/>
             <ellipse cx="58" cy="410" rx="150" ry="110" fill="url(#lamppool)"/>
             <ellipse class="night-partner-pool" :data-state="woolPartnerLampState()"
                      cx="342" cy="410" rx="150" ry="110" fill="url(#lamppool)"/>
@@ -609,14 +609,16 @@
            aria-live="polite" aria-atomic="true"
            x-text="woolLine || (lastResponse ? lastResponse.text : '')"></p>
 
-        <button type="button" class="whisper" x-show="!showComposer && !guest"
-                @click="showComposer = true">whisper something…</button>
-        <form class="composer" x-show="showComposer && !guest" x-cloak @submit.prevent="sendMessage(); showComposer = false">
-          <input class="input" type="text" placeholder="leave a quiet note"
-                 x-model="messageText" maxlength="200" :aria-label="'whisper to ' + (pet?.name || 'the pet')">
-          <button class="ghost send-quiet" :disabled="!messageText.trim() || !!actingAction">send</button>
-          <button type="button" class="ghost composer-close" @click="showComposer = false" aria-label="close">×</button>
-        </form>
+        <button class="scene-cue lamp-cue" x-cloak
+                x-show="!guest && !lampKnown && !onboardingStep && !woolLine && !lastResponse"
+                @click="dismissCue('lamp')" aria-label="dismiss lamp hint">
+          tap their lamp<br>to send a heart <span>×</span>
+        </button>
+        <button class="scene-cue door-cue" x-cloak
+                x-show="doorUndiscovered() && !onboardingStep && !woolLine && !lastResponse"
+                @click="dismissCue('door')" aria-label="dismiss door hint">
+          tap the door to visit<br>double-tap to send <span x-text="pet?.name"></span> <span>×</span>
+        </button>
 
         <div class="glass-tap-wrap" x-show="guest" x-cloak>
           <button id="glass-tap" class="glass-tap" type="button"
@@ -626,7 +628,20 @@
         </div>
       </div>
 
-      <details class="room-controls" x-show="!guest">
+      <div class="note-bar" x-show="!guest" x-cloak>
+        <button type="button" class="whisper" x-show="!showComposer"
+                @click="showComposer = true; $nextTick(() => $refs.note.focus())">leave a quiet note for your partner</button>
+        <form class="composer" x-show="showComposer" x-cloak @submit.prevent="sendMessage()">
+          <input class="input" x-ref="note" type="text" placeholder="quiet note for your partner"
+                 x-model="messageText" maxlength="200" aria-label="quiet note for your partner">
+          <button class="ghost send-quiet" :disabled="!messageText.trim() || !!actingAction">send</button>
+          <button type="button" class="ghost composer-close" @click="showComposer = false" aria-label="close quiet note">×</button>
+        </form>
+      </div>
+      <p class="night-hint room-caption" x-show="!guest && roomAsleep" x-cloak>
+        <span x-text="pet?.name"></span> is asleep. send a heart by lamplight or leave a quiet note.
+      </p>
+      <details class="room-controls" open x-show="!guest && !roomAsleep">
         <summary class="room-controls-summary">room controls</summary>
         <div class="verb-row room-verbs" role="group" aria-label="actions">
           <button class="verb" :disabled="!!actingAction" @click="woolGreet()">hello</button>
@@ -758,8 +773,9 @@
 
     <!-- Memory drawer. -->
     <aside id="room-journal" class="drawer" x-show="showMemory" @click.outside="showMemory = false" x-cloak
-           aria-labelledby="room-journal-title">
-      <button class="drawer-close" @click="showMemory = false" aria-label="close">×</button>
+           aria-labelledby="room-journal-title" role="dialog" aria-modal="true"
+           x-effect="syncLayer($el, showMemory)" @keydown.tab.prevent="cycleLayer($event)">
+      <button class="drawer-close" @click="showMemory = false" aria-label="close room journal">×</button>
       <h3 id="room-journal-title">the room journal</h3>
       <p class="tiny muted journal-note">kept between the two of you — never shown to guests.</p>
       <p class="tiny muted" x-show="pet?.origin_line" x-text="pet?.origin_line"></p>
@@ -928,12 +944,13 @@
   <div class="onboarding-overlay"
        x-show="view === 'scene' && onboardingStep > 0 && onboardingStep <= onboardingLines.length"
        @click="dismissOnboarding()"
-       @keydown.escape.window="dismissOnboarding()"
-       x-cloak x-transition
+       x-effect="syncLayer($el, view === 'scene' && onboardingStep > 0)"
+       @keydown.tab.prevent="cycleLayer($event)" @keydown.escape.stop="dismissOnboarding()"
+       x-cloak
        role="dialog"
        aria-modal="true"
        aria-label="welcome to the room">
-    <button class="onboarding-close" @click.stop="dismissOnboarding()" aria-label="close">×</button>
+    <button class="onboarding-close" @click.stop="dismissOnboarding()" aria-label="close welcome">×</button>
     <p class="onboarding-line" x-text="onboardingLines[onboardingStep - 1]"></p>
     <p class="tiny muted onboarding-hint">tap to dismiss</p>
     <p class="tiny muted onboarding-progress" x-text="`${onboardingStep} / ${onboardingLines.length}`"></p>

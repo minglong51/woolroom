@@ -9,9 +9,10 @@
   <meta property="og:description" content="{{SITE_DESCRIPTION}}">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="access-body" data-guest-open="__GUEST_OPEN__">
+<body class="access-body" data-guest-open="__GUEST_OPEN__" data-owner-gate="__OWNER_GATE__">
 <main class="root access-root">
   <section class="access-card">
     <div class="access-scene" aria-hidden="true">
@@ -38,13 +39,14 @@
       </div>
 
       <div class="access-guest">
-        <p class="access-guest-lede">the room is awake. the window is open.</p>
+        <p class="access-guest-lede">the window is open.</p>
         <button id="guest-button" class="ghost access-guest-button" type="button"
                 aria-describedby="guest-description">{{SITE_GUEST_ENTRY_LABEL}}</button>
         <p id="guest-description" class="tiny muted access-guest-privacy">{{SITE_GUEST_DISCLOSURE}}</p>
         <p id="guest-status" class="tiny muted access-guest-status" role="status" aria-live="polite"></p>
       </div>
 
+      <a class="open-entry" href="/">enter the room</a>
       <details id="owner-access" class="access-owner">
         <summary>one of the room's humans?</summary>
         <form id="access-form" class="access-form">

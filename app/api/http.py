@@ -384,6 +384,8 @@ async def me(
     session: AsyncSession = Depends(db),
 ) -> dict:
     namespace = request.app.state.auth_namespace
+    response.headers["X-Room-Timezone"] = settings.home_tz
+    response.headers["X-Room-Time"] = iso_z(utc_now())
     pending_token = request.cookies.get(namespace.pending_invite_cookie)
     response.headers["Cache-Control"] = "private, no-store"
     guest = bool(getattr(request.state, "guest", False)) or (

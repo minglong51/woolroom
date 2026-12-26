@@ -177,6 +177,10 @@ export const wsMethods = {
     },
 
     _showResponse(text, isUtterance, durationMs = 8000, meta = {}) {
+      if (this._wool?.stashResponses.has(meta.scene_event_id)) {
+        this._wool.stashResponses.set(meta.scene_event_id, { text, isUtterance, durationMs, meta });
+        return;
+      }
       const byUserId = meta.by_user_id || null;
       const byDisplayName = byUserId && this.sharedTrace?.user_id === byUserId
         ? this.sharedTrace.display_name

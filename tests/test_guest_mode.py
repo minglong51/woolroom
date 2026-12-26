@@ -72,6 +72,7 @@ def _load_app(
             sys.modules.pop(name)
 
     main = importlib.import_module("app.main")
+    monkeypatch.setattr("app.runtime.actions.room_asleep", lambda: False)
     monkeypatch.setattr(main, "start_scheduler", lambda: _DummyScheduler())
     return main.create_app()
 

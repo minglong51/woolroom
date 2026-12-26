@@ -169,6 +169,13 @@ export const apiMethods = {
     async loadMe(allowPendingJoin = true) {
       const r = await fetch("/api/me", { credentials: "same-origin" });
       const data = await r.json();
+      const clock = new Intl.DateTimeFormat("en", {
+        timeZone: r.headers.get("X-Room-Timezone") || "UTC",
+        hourCycle: "h23", hour: "2-digit",
+      });
+      const offset = (Date.parse(r.headers.get("X-Room-Time")) || Date.now()) - Date.now();
+      this.roomHour = () => Number(clock.format(Date.now() + offset));
+      this._woolApplyHour();
       this._resetPetCards();
       this.user = data.user;
       this.guest = !!data.guest;
@@ -462,7 +469,6 @@ export const apiMethods = {
 
     _applyRoomSwitch(newPet, newCard) {
       if (!newPet?.id) return;
-      try { localStorage.setItem("woolroom_door_known", "1"); } catch (_) {}
       const prevId = this.pet?.id;
       // Snapshot the visit diff-base BEFORE this.pet moves to the new room —
       // _applyPetState otherwise diffs the new visit against itself and the

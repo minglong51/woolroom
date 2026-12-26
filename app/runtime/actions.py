@@ -59,6 +59,11 @@ class ActionIn(BaseModel):
     )
 
 
+def room_asleep() -> bool:
+    hour = local_now().hour
+    return hour >= 23 or hour < 5
+
+
 async def perform_action(
     body: ActionIn,
     user: User,
@@ -117,6 +122,9 @@ async def perform_action(
                 "response": None,
                 "scene_event": response_scene_event,
             }
+    if body.type != "message" and room_asleep():
+        raise HTTPException(status_code=409, detail="asleep until morning. leave a quiet note.")
+    heart = body.type == "message" and (body.text or "").strip() == "♥"
     # 1) write buffer event
     event_meta: dict | None = None
     if body.text:
@@ -138,7 +146,7 @@ async def perform_action(
     event = await buffer.add_event(
         session,
         pet.id,
-        body.type,
+        "heart" if heart else body.type,
         user_id=user.id,
         meta=event_meta,
     )
@@ -164,7 +172,7 @@ async def perform_action(
     darousal, dvalence = ACTION_NUDGE.get(body.type, (0, 0))
     mood = nudge(old_mood, arousal_delta=darousal, valence_delta=dvalence)
     facts = await core_memory.all_facts(session, pet.id)
-    quirk_effect = get_action_quirk_effect(
+    quirk_effect = None if heart else get_action_quirk_effect(
         body.type,
         old_mood,
         mood,
@@ -186,7 +194,7 @@ async def perform_action(
         for key, value in (quirk_effect.fact_updates or {}).items():
             await core_memory.set_fact(session, pet.id, key, value)
     else:
-        ignored = can_ignore and decide_ignore(pet)
+        ignored = not heart and can_ignore and decide_ignore(pet)
         if ignored:
             modifiers.append({"mode": "ignored", "duration_ms": 1800})
         elif body.type == "pet" and body.spot and body.spot != "body":
@@ -239,7 +247,9 @@ async def perform_action(
         )
     # 4) maybe promote to moment (and surface auto-milestones to the room)
     promoted_moment, milestone_info = await moments.maybe_promote(session, pet.id, event)
-    if quirk_effect is not None:
+    if heart:
+        response = RuntimeResponse(text="*a heart settles on the lamp*", is_utterance=False)
+    elif quirk_effect is not None:
         response = RuntimeResponse(
             text=quirk_effect.text,
             is_utterance=quirk_effect.is_utterance,
