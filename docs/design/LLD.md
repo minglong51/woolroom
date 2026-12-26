@@ -1,6 +1,6 @@
 # woolroom — Low-Level Design
 
-**Refreshed:** 2026-12-26 (shared room clock and lamp hearts)
+**Refreshed:** 2026-12-26 (optional room clock and overnight playdate gate)
 
 Module-level contract for the public tree. Companion to
 [docs/design/HLD.md](HLD.md); pack format details live in
@@ -84,7 +84,10 @@ code is right and this doc is stale.
   promotion, `respond()`, and the post-commit room broadcasts. Raises
   `HTTPException` — its 409/422 shapes are the endpoint's contract.
   After receipt replay, `room_asleep()` rejects new non-message actions
-  with 409 from 23:00 until 05:00 in `HOME_TZ`. A trimmed ♥ is stored as
+  with 409 from 23:00 until 05:00 only when `HOME_TZ` is configured.
+  `POST /api/visit` checks the same rule before starting a playdate or
+  recording its events. Without a zone, mood, daily facts and scheduled
+  jobs still use UTC. A trimmed ♥ is stored as
   `heart` for journal and moment selection. It uses message delivery and
   unseen-note retrieval without advancing speech milestones.
 - `respond.py` — the only entry routes call: ignore check (sleeping /
@@ -290,8 +293,10 @@ code is right and this doc is stale.
   context even when both users can see the same pet. Boot also fetches the
   public adoption-default DTO and seeds primary/secondary coat selection from it.
 - `js/wool.js` — the scene core: boot, the light-not-dye clock
-  synchronized from the `X-Room-Time` (UTC) and `X-Room-Timezone`
-  (`HOME_TZ`) headers on `/api/me`, motion primitives and locomotion,
+  synchronized from `X-Room-Time` (UTC) on `/api/me`. Only signed-in users
+  with explicit `HOME_TZ` receive `X-Room-Timezone`. Without that header,
+  the browser uses its local zone for lighting, sleep and playdate gating.
+  The scene core also handles motion primitives and locomotion,
   touch resolution, presentation reads
   (traces, rig style, poses). A matching card supplies the active pet's
   pronoun. Its former siblings, same component

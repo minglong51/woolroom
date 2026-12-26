@@ -384,8 +384,9 @@
                   x-text="(user?.display_name || 'you').toLowerCase()"></text>
           </g>
           <g class="lamp lamp-partner" x-show="!guest" :data-state="woolPartnerLampState()"
-             @click="woolLampTap('partner')" @keydown.enter.prevent="woolLampTap('partner')" @keydown.space.prevent="woolLampTap('partner')" role="button" tabindex="0"
-             aria-label="their lamp — tap to send a heart">
+             @click="woolLampTap('partner')" @keydown.enter.prevent="woolLampTap('partner')" @keydown.space.prevent="woolLampTap('partner')" role="button"
+             :tabindex="hasPartner() ? 0 : -1" :aria-disabled="!hasPartner()"
+             :aria-label="hasPartner() ? 'their lamp — tap to send a heart' : 'the other lamp'">
             <ellipse class="glowpool" cx="348" cy="400" rx="76" ry="52" fill="url(#lamppool)"/>
             <g class="flareg"><rect x="326" y="288" width="46" height="60" rx="5" fill="none" stroke="#ffd9a0" stroke-width="3"/></g>
             <rect x="328" y="290" width="42" height="56" rx="4" fill="#efe4cb"/>
@@ -446,7 +447,7 @@
              :class="{ doorpulse: doorUndiscovered() }" :data-state="doorState()"
              @click="woolDoorTap()" @keydown.enter.prevent="woolDoorTap()" @keydown.space.prevent="woolDoorTap()"
              role="button" tabindex="0"
-             :aria-label="'the door to ' + (pet?.sibling?.name || 'the other room') + ' — tap to visit, double-tap to send ' + (pet?.name || 'them') + ' next door'">
+             :aria-label="'the door to ' + (pet?.sibling?.name || 'the other room') + ' — tap to visit' + (roomAsleep ? '' : ', double-tap to send ' + (pet?.name || 'them') + ' next door')">
             <circle cx="63" cy="222" r="38" fill="transparent"/>
             <ellipse class="doorglow" cx="63" cy="270" rx="34" ry="7" fill="url(#lamppool)"/>
             <path d="M38 268 V200 c0 -24 50 -24 50 0 V268 Z" fill="#c9b393" stroke="#f4ecdc" stroke-width="2.2" stroke-dasharray="6 5"/>
@@ -566,7 +567,7 @@
               <!-- render_scale wraps the pet INSIDE the gait transform so age
                    composes with locomotion instead of fighting it -->
               <g :transform="dogScaleTransform()">
-              <g class="squishg"><g class="breath">
+              <g class="squishg" :data-species="pet?.species"><g class="breath">
                 <g x-html="petFigureSvg()"></g>
               </g></g>
               </g>
@@ -581,7 +582,7 @@
                position is JS-driven like the resident's. -->
           <g id="visitormove" x-show="pet?.visit?.role === 'host' || visitorLinger" x-cloak>
             <g :transform="visitorScaleTransform()">
-              <g class="squishg"><g class="breath">
+              <g class="squishg" :data-species="pet?.visit?.visitor?.species"><g class="breath">
                 <g x-html="visitorSvg()"></g>
               </g></g>
             </g>
@@ -610,7 +611,7 @@
            x-text="woolLine || (lastResponse ? lastResponse.text : '')"></p>
 
         <button class="scene-cue lamp-cue" x-cloak
-                x-show="!guest && !lampKnown && !onboardingStep && !woolLine && !lastResponse"
+                x-show="!guest && hasPartner() && !lampKnown && !onboardingStep && !woolLine && !lastResponse"
                 @click="dismissCue('lamp')" aria-label="dismiss lamp hint">
           tap their lamp<br>to send a heart <span>×</span>
         </button>

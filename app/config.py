@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from woolroom.adoption import AdoptionDefaults
@@ -37,9 +37,14 @@ class Settings(BaseSettings):
     ollama_model: str = "qwen2.5:7b-instruct-q4_K_M"
 
     mood_drift_interval_minutes: int = 15
-    # The pet's home timezone: drives the diurnal mood curve, day-keyed
-    # facts/quirks, and the local hour the daily cron jobs fire at.
-    home_tz: str = "UTC"
+    home_tz: str | None = Field(
+        default=None,
+        description=(
+            "IANA timezone for shared lighting and the 23:00–05:00 action and playdate lock. "
+            "When unset, browsers follow local time without a server lock. Mood, daily facts "
+            "and scheduled jobs use this zone or UTC."
+        ),
+    )
     daily_outing_hour: int = 9
     buffer_max_events: int = 50
     moments_max_per_year: int = 52

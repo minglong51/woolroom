@@ -422,6 +422,7 @@ export const sceneMethods = {
       this._woolSay(this.voice?.wool?.lamp_self_known || "", 3000);
       return;
     }
+    if (!this.hasPartner()) return;
     this.dismissCue("lamp");
     const heart = document.getElementById("lamp-heart");
     if (heart) {

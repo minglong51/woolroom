@@ -1259,13 +1259,30 @@ def test_lamp_heart_preserves_first_note(tmp_path: Path, monkeypatch) -> None:
 def test_sleep_hours_allow_notes_and_hearts_only(tmp_path: Path, monkeypatch) -> None:
     from datetime import datetime
 
+    monkeypatch.setenv("HOME_TZ", "UTC")
     app = _load_app(tmp_path, monkeypatch, awake=False)
     with TestClient(app) as client:
         _start_and_adopt(client, "Bea", "Fig")
+        assert client.get("/api/me").headers["X-Room-Timezone"] == "UTC"
         monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 1, 23))
         for action in ("play", "greet", "call", "walk", "pet", "feed"):
             assert client.post("/api/action", json={"type": action}).status_code == 409
         for note in ("♥", "good night"):
             assert client.post("/api/action", json={"type": "message", "text": note}).is_success
         monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 2, 5))
+        assert client.post("/api/action", json={"type": "play"}).is_success
+
+
+def test_unset_home_tz_does_not_lock_at_utc_midnight(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime
+
+    monkeypatch.delenv("HOME_TZ", raising=False)
+    app = _load_app(tmp_path, monkeypatch, awake=False)
+    from app.time import home_tz
+
+    assert home_tz().key == "UTC"
+    with TestClient(app) as client:
+        _start_and_adopt(client, "Bea", "Fig")
+        assert "X-Room-Timezone" not in client.get("/api/me").headers
+        monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 2, 0))
         assert client.post("/api/action", json={"type": "play"}).is_success

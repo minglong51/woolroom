@@ -170,7 +170,7 @@ export const apiMethods = {
       const r = await fetch("/api/me", { credentials: "same-origin" });
       const data = await r.json();
       const clock = new Intl.DateTimeFormat("en", {
-        timeZone: r.headers.get("X-Room-Timezone") || "UTC",
+        timeZone: r.headers.get("X-Room-Timezone") || undefined,
         hourCycle: "h23", hour: "2-digit",
       });
       const offset = (Date.parse(r.headers.get("X-Room-Time")) || Date.now()) - Date.now();
@@ -507,6 +507,8 @@ export const apiMethods = {
     async startVisitAndFollow() {
       // Double-tap on the door: this room's little one comes along next door.
       if (this.guest || !this.pet?.id || !this.pet?.sibling) return;
+      this._woolApplyHour();
+      if (this.roomAsleep) return;
       const fromId = this.pet.id;
       const toId = this.pet.sibling.id;
       try {

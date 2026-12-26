@@ -60,6 +60,8 @@ class ActionIn(BaseModel):
 
 
 def room_asleep() -> bool:
+    if not settings.home_tz:
+        return False
     hour = local_now().hour
     return hour >= 23 or hour < 5
 

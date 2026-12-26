@@ -572,9 +572,22 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 
 #wool-scene.dogsleep .squishg { translate: 0 2px; scale: 1.08 .88; rotate: 0deg; }
 #wool-scene.dogsleep.hosting #dogmove .squishg { translate: 38px 2px; }
-#wool-scene.dogsleep .dog-body { scale: 1.17 .65; }
-#wool-scene.dogsleep .dog-chest { scale: .72 .46; }
-#wool-scene.dogsleep .headg { translate: -16px 78px; rotate: -7deg; }
+#wool-scene.dogsleep .squishg[data-species="cat"] .dog-body {
+  scale: calc(1.17 * var(--dog-body-x, 1)) calc(.65 * var(--dog-body-y, 1));
+}
+#wool-scene.dogsleep .squishg[data-species="cat"] .dog-chest {
+  scale: calc(.72 * var(--dog-chest-scale, 1)) calc(.46 * var(--dog-chest-scale, 1));
+}
+#wool-scene.dogsleep .squishg[data-species="cat"] .headg {
+  translate: -16px calc(78px + var(--dog-head-y, 0px));
+  rotate: -7deg;
+}
+#wool-scene.dogsleep .squishg[data-species="dog"] .headg {
+  translate: 0 calc(56px + var(--dog-head-y, 0px));
+}
+#wool-scene.dogsleep .squishg[data-species="pig"] .headg {
+  translate: 0 calc(38px + var(--dog-head-y, 0px));
+}
 #wool-scene.dogsleep .tailg { animation: none; translate: 4px 0; }
 #wool-scene.dogsleep .brushstreak { opacity: 0; }
 .eyes-open, .eyes-happy, .eyes-side, .nap-eyes, .one-eye-eyes { transition: opacity 0.3s ease; }
@@ -834,7 +847,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 .notepaper rect { x: -10px; y: -7px; width: 20px; height: 14px; fill: #fff3ce; stroke: #755436; stroke-width: 1.7; }
 .notepaper path:first-of-type { fill: #96683d; }
 .notepaper { filter: drop-shadow(0 1px 4px #ffe2a1); }
-.status:empty { display: none; }
+.status:empty { margin: 0; min-height: 0; }
 
 .glass-tap-wrap {
   position: absolute;
@@ -1545,6 +1558,12 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   .shelfg > .hotspot:nth-of-type(2) { translate: -32px; }
   .shelfg > .hotspot > circle:first-child { r: 29px; }
   .shelfg > rect { x: 226px; width: 154px; }
+  .milestone {
+    top: 12px;
+    left: 20px;
+    transform: none;
+    width: min(40vw, 80dvh);
+  }
   .door-cue { top: 13%; }
   .lamp-cue { bottom: 51%; right: 15%; }
   .note-bar, .night-hint, .room-controls { grid-column: 2; margin-top: 0; text-align: left; }

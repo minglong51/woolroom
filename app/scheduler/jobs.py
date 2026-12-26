@@ -286,7 +286,7 @@ async def demo_self_play_tick() -> None:
 
 
 def start_scheduler() -> AsyncIOScheduler:
-    sched = AsyncIOScheduler(timezone=settings.home_tz)
+    sched = AsyncIOScheduler(timezone=home_tz())
     sched.add_job(
         mood_drift_tick,
         "interval",

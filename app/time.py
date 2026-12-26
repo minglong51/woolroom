@@ -20,7 +20,7 @@ def utc_now() -> datetime:
 
 def home_tz() -> ZoneInfo:
     """The pet's home timezone (HOME_TZ)."""
-    return ZoneInfo(settings.home_tz)
+    return ZoneInfo(settings.home_tz or "UTC")
 
 
 def local_now() -> datetime:

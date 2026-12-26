@@ -26,7 +26,11 @@ class _DummyScheduler:
         return None
 
 
-def _load_app(tmp_path: Path, monkeypatch) -> object:
+def _load_app(tmp_path: Path, monkeypatch, home_tz: str | None = None) -> object:
+    if home_tz:
+        monkeypatch.setenv("HOME_TZ", home_tz)
+    else:
+        monkeypatch.delenv("HOME_TZ", raising=False)
     db_path = tmp_path / "woolroom-test.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite+aiosqlite:///{db_path}")
     monkeypatch.setenv("SECRET_KEY", "test-secret")
@@ -43,7 +47,6 @@ def _load_app(tmp_path: Path, monkeypatch) -> object:
             sys.modules.pop(name)
 
     main = importlib.import_module("app.main")
-    monkeypatch.setattr("app.runtime.actions.room_asleep", lambda: False)
     monkeypatch.setattr(main, "start_scheduler", lambda: _DummyScheduler())
     return main.create_app()
 
@@ -227,6 +230,29 @@ def test_visit_playdate_round_trip(tmp_path: Path, monkeypatch) -> None:
         assert ended.json()["ended"] is True
         after = owner.post("/api/room", json={"pet_id": second["id"]}).json()["pet"]
         assert after["visit"] is None
+
+
+def test_playdate_waits_until_room_morning(tmp_path: Path, monkeypatch) -> None:
+    from datetime import datetime
+
+    app = _load_app(tmp_path, monkeypatch, home_tz="America/Los_Angeles")
+    with TestClient(app) as owner, TestClient(app) as partner:
+        cat = _household(owner, partner)
+        second = _adopt_second_cat(owner)
+        _confirm_second(partner, second["id"])
+        for client in (owner, partner):
+            assert client.get("/api/me").headers["X-Room-Timezone"] == "America/Los_Angeles"
+        monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 2, 4, 59))
+        blocked = owner.post("/api/visit", json={"pet_id": cat["id"]})
+        assert blocked.status_code == 409
+        assert "asleep" in blocked.json()["detail"]
+        assert not owner.get("/api/me").json()["pet"].get("visit")
+        assert not any(
+            moment["event_type"] == "visit"
+            for moment in owner.get("/api/memory").json()["moments"]
+        )
+        monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 2, 5))
+        assert owner.post("/api/visit", json={"pet_id": cat["id"]}).is_success
 
 
 def test_visit_requires_a_sibling_room(tmp_path: Path, monkeypatch) -> None:
