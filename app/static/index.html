@@ -423,8 +423,6 @@
               <path d="M53 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
                 fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
             </g>
-            <text x="53" y="368" class="lampname" text-anchor="middle"
-                  x-text="(user?.display_name || 'you').toLowerCase()"></text>
           </g>
           <g class="lamp lamp-partner" x-show="!guest" :data-state="woolPartnerLampState()"
              @click="woolLampTap('partner')" @keydown.enter.prevent="woolLampTap('partner')" @keydown.space.prevent="woolLampTap('partner')" role="button"
@@ -443,8 +441,6 @@
               <path d="M349 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
                 fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
             </g>
-            <text x="349" y="368" class="lampname" text-anchor="middle"
-                  x-text="(partnerDisplayNames()[0] || 'them').toLowerCase()"></text>
           </g>
 
           <g class="guest-room-story" x-show="guest" x-cloak aria-hidden="true">
@@ -496,8 +492,6 @@
             <path d="M38 268 V200 c0 -24 50 -24 50 0 V268 Z" fill="#c9b393" stroke="#f4ecdc" stroke-width="2.2" stroke-dasharray="6 5"/>
             <path class="doorleaf" d="M44 268 V203 c0 -17 38 -17 38 0 V268 Z" fill="#b3a184"/>
             <circle cx="79" cy="238" r="2.8" fill="#f4ecdc"/>
-            <text x="63" y="189" class="doorname" text-anchor="middle"
-                  x-text="(pet?.sibling?.name || '').toLowerCase()"></text>
             <g class="doorzzz" x-show="pet?.sibling?.animation_state === 'sleeping'">
               <text x="70" y="212" class="doorz">z</text>
               <text x="78" y="203" class="doorz z2">z</text>
@@ -616,6 +610,15 @@
           <ellipse class="lampcast cast-self" cx="53" cy="340" rx="128" ry="142" fill="url(#lamppool)"/>
           <ellipse class="lampcast cast-partner" :data-state="woolPartnerLampState()"
                    cx="349" cy="340" rx="128" ry="142" fill="url(#lamppool)"/>
+          <g class="namesg" aria-hidden="true">
+            <text x="53" y="368" class="lampname lampname-self" text-anchor="middle" x-show="!guest" x-cloak
+                  x-text="(user?.display_name || 'you').toLowerCase()"></text>
+            <text x="349" y="368" class="lampname lampname-partner" text-anchor="middle" x-show="!guest" x-cloak
+                  x-text="(partnerDisplayNames()[0] || 'them').toLowerCase()"></text>
+            <text x="63" y="189" class="doorname" text-anchor="middle" x-show="pet?.sibling" x-cloak
+                  @click="woolDoorTap()"
+                  x-text="(pet?.sibling?.name || '').toLowerCase()"></text>
+          </g>
 
           <!-- the little one of the room: one silhouette that breathes.
                Species art is injected from figures.js via x-html — <template>
@@ -662,6 +665,7 @@
              here as paper and stays until it is put away. -->
         <div class="speech">
           <div class="note-open" x-show="woolOpenNote" x-cloak x-transition
+               x-effect="woolNoteCover(!!woolOpenNote)"
                role="group" aria-label="a note left for you">
             <button type="button" class="note-open-close" @click="woolNoteDismiss()"
                     aria-label="put the note away"

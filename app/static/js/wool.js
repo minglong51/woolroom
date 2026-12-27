@@ -537,6 +537,13 @@ export const sceneMethods = {
       document.querySelector(".note-open-close")?.focus({ preventScroll: true });
     });
   },
+  woolNoteCover(open) {
+    for (const el of document.querySelectorAll("#wool-scene :is(.sunbtn, .moonbtn, .shelfg .hotspot)")) {
+      el.setAttribute("tabindex", open ? "-1" : "0");
+      if (open) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    }
+  },
   woolNoteDismiss() {
     if (!this.woolOpenNote) return;
     const held = !!document.activeElement?.closest?.(".note-open");
@@ -551,10 +558,12 @@ export const sceneMethods = {
 
   // ---- shelf + rug patches from real kept moments ----
   async _woolLoadShelf() {
+    const petId = this.pet?.id;
     try {
       const res = await fetch(`/api/memory${this._petQs()}`, { credentials: "same-origin" });
       if (!res.ok) return;
       const mem = await res.json();
+      if (this.pet?.id !== petId) return;
       this.memory = mem;
       this.woolShelf = (mem.moments || []).slice(0, 3).map((m) => ({
         fragment: m.fragment,

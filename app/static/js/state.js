@@ -13,6 +13,7 @@ export function createState() {
     recoveryCardExpanded: false,
     memory: null,
     pinnedEventIds: [],
+    railKept: null,
     bookmarkAcknowledged: false,
     aliasMap: {},
     aliasDraft: {},

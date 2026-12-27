@@ -484,6 +484,8 @@ export const apiMethods = {
       this.woolHearts = [];
       this.woolShelf = [];
       this.woolPatches = [];
+      this.memory = null;
+      this.railKept = null;
       this.localRoomNotes = [];
       // Reset first: the old room's guest art is cleared before the new
       // payload's beats fire, so a stale _visitorArt can't trigger them.

@@ -488,7 +488,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 .guest-warm-trace { filter: blur(5px); }
 .lamp > rect,
 .lamp > path,
-.lamp > text { filter: url(#object-depth); }
+.lampname { filter: url(#object-depth); }
 
 /* the cat rig */
 /* coats: identity without dress-up — one silhouette, three undyed wools.
@@ -849,6 +849,18 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 .lampname {
   font-family: var(--sans); font-size: 9px; letter-spacing: 1.4px;
   text-transform: uppercase; fill: #55493a;
+}
+.namesg { pointer-events: none; }
+.lampname, .doorname {
+  paint-order: stroke;
+  stroke: rgba(22, 24, 40, 0);
+  stroke-width: 3.4px;
+  stroke-linejoin: round;
+  transition: fill 2.4s ease, stroke 2.4s ease;
+}
+#wool-scene[data-time="night"] :is(.lampname, .doorname) {
+  fill: #f7efdc;
+  stroke: rgba(22, 24, 40, .78);
 }
 
 /* speech as breath + the rhythm line + the whisper.
@@ -1765,7 +1777,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   .squishg, .headg, .dog-body, .dog-chest, .earg, #dog-eyes,
   .eyes-open, .eyes-happy, .eyes-side, .nap-eyes, .one-eye-eyes,
   .ballg, .kibbleg circle, .rugwarm, .leashg, #dogmove,
-  .brushstreak, .ruglump, .phone-trace, .heartg, .utter,
+  .brushstreak, .ruglump, .phone-trace, .heartg, .utter, .lampname, .doorname,
   .sunbtn, .moonbtn, .mini-dog, .mini-shadow, .mini-eye,
   .mini-mote, .mini-stash,
   .glass-tap, .room-controls-summary, .room-controls-summary::after,
@@ -1806,6 +1818,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 .doorname {
   font-family: var(--sans); font-size: 9px; letter-spacing: 1.4px;
   text-transform: uppercase; fill: #55493a;
+  pointer-events: auto; cursor: pointer;
 }
 .doorglow { opacity: .34; transition: opacity .8s ease; }
 .doorg[data-state="asleep"] .doorglow { opacity: .1; }
