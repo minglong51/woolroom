@@ -646,6 +646,13 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 #wool-scene.dogsleep .squishg:is([data-species="dog"], [data-species="pig"]) .earg {
   translate: 0 var(--dog-ear-y, 0px);
 }
+/* Juvenile dogs and pigs have the largest head scale, and the stage
+   compensation above pushed their ears ~26px down into the skull, hiding
+   them while awake. Use the same un-compensated offset the sleep rule uses
+   so the ears stay visible and do not slide when falling asleep or waking. */
+#wool-scene[data-stage="juvenile"] .squishg:is([data-species="dog"], [data-species="pig"]) .earg {
+  translate: 0 var(--dog-ear-y, 0px);
+}
 #wool-scene.dogsleep .squishg[data-species="pebble"] { scale: 1.04 1.16; }
 #wool-scene.dogsleep .squishg[data-species="pebble"] .dog-body { filter: brightness(1.05); }
 #wool-scene.dogsleep .squishg[data-species="pebble"] .headg {

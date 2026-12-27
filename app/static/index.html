@@ -293,7 +293,7 @@
       <!-- .happy is a performance flash (arrival, pounce), never a resting
            state: a playful MOOD shows in the hop gait, not permanent squint -->
       <div id="wool-scene" data-time="day" :data-coat="pet?.coat || 'red'"
-           :data-species="pet?.species || 'cat'"
+           :data-species="pet?.species || 'cat'" :data-stage="pet?.life_stage || 'adult'"
            :class="{ ...woolTraceClasses(), ...woolPoseClasses(), [`state-${animState}`]: true, sleeping: animState === 'sleeping', hosting: pet?.visit?.role === 'host', 'has-door': !!pet?.sibling, 'partner-arrived': partnerArrivedFlash, 'guest-notice': guestNoticeFlash, hungry: !!pet?.hungry && !guest }"
            :style="dogRigStyle() + '; ' + figureCoatStyle() + '; ' + woolTraceStyle()">
         <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
