@@ -31,6 +31,25 @@ export const memoryMethods = {
       return `${days} days`;
     },
 
+    // One kept moment for the rail, turning over once a day so older ones
+    // resurface. Null until something has been kept (the rail then falls
+    // back to its still copy); guests never load memory at all.
+    railMemory() {
+      const moments = this.memory?.moments || [];
+      if (this.guest || !moments.length) return null;
+      const now = new Date();
+      const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+      const moment = moments[day % moments.length];
+      const kept = new Date(moment.created_at);
+      const age = Math.floor((now - kept) / 86400000);
+      const when = !Number.isFinite(age) ? "kept"
+        : age <= 0 ? "kept today"
+        : age === 1 ? "kept yesterday"
+        : age < 7 ? "kept earlier this week"
+        : `kept ${kept.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }).toLowerCase()}`;
+      return { fragment: moment.fragment, when: `${when} · in the room journal` };
+    },
+
     groupedMemoryMoments() {
       const moments = (this.memory?.moments || []).slice();
       if (!moments.length) return [];

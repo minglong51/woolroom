@@ -404,21 +404,76 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 .sunbtn:focus-visible,
 .moonbtn:focus-visible { outline: 2px dashed rgba(244, 236, 220, 0.7); outline-offset: 4px; }
 
-/* light, not dye: three moments of the same wool */
+/* light, not dye: three moments of the same wool. Night shades the ROOM —
+   .shade-night is painted beneath the figures and masked open around the
+   window, the moon, the rug and each lit lamp — so the pet keeps its own
+   coat; only dusk and a thin night veil pass over it. */
 .lightlayer { opacity: 0; transition: opacity 2.4s ease; pointer-events: none; }
-.window-wash { opacity: .34; transition: opacity 2.4s ease; }
-#wool-scene[data-time="dusk"] .window-wash { opacity: .14; }
-#wool-scene[data-time="night"] .window-wash { opacity: 0; }
+.shade-night, .veil-night { mix-blend-mode: multiply; }
 #wool-scene[data-time="dusk"] .light-dusk { opacity: 1; }
-#wool-scene[data-time="night"] .light-night { opacity: 1; }
+#wool-scene[data-time="night"] .shade-night { opacity: .8; }
+#wool-scene[data-time="night"] .veil-night { opacity: .1; }
+.hole { transition: opacity 1.2s ease; }
+.hole-window { opacity: .84; }
+.hole-moon { opacity: .9; }
+.hole-room { opacity: .26; }
+.hole-rug { opacity: .5; }
+.hole-self { opacity: .94; }
+.hole-partner { opacity: .08; }
+.hole-partner[data-state="afterglow"] { opacity: .44; }
+.hole-partner[data-state="lit"] { opacity: .94; }
+.guest-scene .hole-self { opacity: .7; }
+.guest-scene .hole-partner { opacity: .34; }
+
+/* the window is where the hour comes in: pale glass and a cream shaft by
+   day, amber glass and a long low shaft at dusk, moon-blue glass at night.
+   Its four panes fall on the floor in the hour's own colour (.panelight). */
+.window-bloom { fill: #fff8e4; opacity: .36; filter: blur(9px); transition: fill 2.4s ease, opacity 2.4s ease; }
+.glass { opacity: 0; transition: opacity 2.4s ease; }
+.winframe, .winbars { stroke: #c9ba9b; transition: stroke 2.4s ease; }
+.winbars { opacity: .85; }
+.window-wash, .beam { filter: blur(7px); transition: opacity 2.4s ease; pointer-events: none; }
+.window-wash { opacity: .74; }
+.beam { opacity: 0; }
+#wool-scene[data-time="dusk"] .window-bloom { fill: #ffbd78; opacity: .52; }
+#wool-scene[data-time="dusk"] .glass-dusk { opacity: 1; }
+#wool-scene[data-time="dusk"] .window-wash { opacity: .08; }
+#wool-scene[data-time="dusk"] .beam-dusk { opacity: .8; }
+#wool-scene[data-time="dusk"] :is(.winframe, .winbars) { stroke: #f6e6c6; }
+#wool-scene[data-time="night"] :is(.winframe, .winbars) { stroke: #c8cfe4; }
+#wool-scene[data-time="night"] .window-bloom { fill: #93a9e6; opacity: .5; }
+#wool-scene[data-time="night"] .glass-night { opacity: 1; }
+#wool-scene[data-time="night"] .window-wash { opacity: 0; }
+.panelight { opacity: 0; filter: blur(2.2px); transition: opacity 2.4s ease; pointer-events: none; }
+.pane-day { fill: #fff7e0; }
+.pane-dusk { fill: #ffb466; }
+.pane-night { fill: #c6d4f7; }
+#wool-scene[data-time="day"] .pane-day { opacity: .34; }
+#wool-scene[data-time="dusk"] .pane-dusk { opacity: .3; }
+#wool-scene[data-time="night"] .pane-night { opacity: .3; }
+
+/* each lamp throws warm light onto its own side of the wall and floor. It
+   is faint by day and carries the room at night; their lamp's cast follows
+   the lamp's own ember / afterglow / lit ladder. */
+#wool-scene { --lamp-cast: .2; }
+#wool-scene[data-time="dusk"] { --lamp-cast: .44; }
+#wool-scene[data-time="night"] { --lamp-cast: .72; }
+.lampcast {
+  --lamp-level: 1;
+  opacity: calc(var(--lamp-cast) * var(--lamp-level));
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+.cast-partner { --lamp-level: .05; }
+.cast-partner[data-state="afterglow"] { --lamp-level: .45; }
+.cast-partner[data-state="lit"] { --lamp-level: 1; }
+.guest-scene .cast-self { --lamp-level: .6; }
+.guest-scene .cast-partner { --lamp-level: .3; }
 .sunbtn, .moonbtn { transition: opacity 2.4s ease, visibility 0s linear; }
 .moonbtn { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 2.4s; }
 #wool-scene[data-time="night"] .sunbtn { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 2.4s; }
 #wool-scene[data-time="night"] .moonbtn { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 #wool-scene[data-time="night"] [aria-disabled="true"] { pointer-events: none; }
-.night-partner-pool { opacity: .05; transition: opacity 1.2s ease; }
-.night-partner-pool[data-state="afterglow"] { opacity: .18; }
-.night-partner-pool[data-state="lit"] { opacity: .42; }
 .seam { filter: drop-shadow(0 2px 1px rgba(74, 60, 44, .12)); }
 .shelfg,
 .bowlg,
@@ -796,27 +851,101 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   text-transform: uppercase; fill: #55493a;
 }
 
-/* speech as breath + the rhythm line + the whisper */
-.utter {
+/* speech as breath + the rhythm line + the whisper.
+   The line's home is the open wall over the pet's head. It is anchored by
+   its bottom edge in scene-width units — a percentage margin resolves
+   against the scene's width, and the art's bottom edge is the scene's bottom
+   edge in every layout — and grows upward as it wraps. When a sibling door
+   is on the wall the home starts to the right of it, so no line, however
+   long, lands on the door. */
+.speech {
   position: absolute;
-  left: 0; right: 0; top: 34%;
+  left: 11%; right: 11%;
+  bottom: 0;
+  margin-bottom: 66%;
+  max-height: 47%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 5;
+}
+#wool-scene.has-door .speech { left: 27%; right: 5.5%; }
+.utter {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin: 0;
   text-align: center;
+  text-wrap: balance;
   font-size: 14.5px;
+  line-height: 1.42;
   font-style: italic;
-  color: #4a3826;
+  color: #43321f;
   opacity: 0;
   transform: translateY(5px);
-  transition: opacity 0.9s ease, transform 0.9s ease;
-  pointer-events: none;
-  padding: 0 44px;
-  margin: 0;
-  z-index: 5;
-  text-shadow: 0 1px 8px rgba(222, 210, 189, 0.8);
+  transition: opacity 0.9s ease, transform 0.9s ease, color 2.4s ease;
+  text-shadow: 0 0 5px rgba(240, 231, 212, .95), 0 1px 10px rgba(240, 231, 212, .85);
 }
-#wool-scene[data-time="dusk"] .utter, #wool-scene[data-time="night"] .utter {
-  color: #392d22; text-shadow: 0 1px 5px #f7f1e3;
+#wool-scene[data-time="dusk"] .utter {
+  color: #35281b; text-shadow: 0 0 5px rgba(247, 226, 196, .95), 0 1px 10px rgba(247, 226, 196, .85);
 }
-.utter.show { opacity: 0.95; transform: translateY(0); }
+/* the night wall is dark where no lamp reaches and warm where one does, so
+   the line turns to lamplit flax and carries its own soft patch of dusk */
+#wool-scene[data-time="night"] .utter {
+  color: #f7efdc; text-shadow: 0 1px 3px rgba(14, 16, 30, .95);
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(22, 24, 40, .6);
+  box-shadow: 0 0 10px 5px rgba(22, 24, 40, .6);
+}
+.utter.show { opacity: 1; transform: translateY(0); }
+/* a partner's note, unfolded: the same paper as the folded one on the floor.
+   It has no timer — it stays until it is put away. */
+.note-open {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 64px;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 13px;
+  background: #fff3ce;
+  border: 1.5px solid #755436;
+  border-radius: 5px 16px 5px 5px;
+  color: #3f2f1f;
+  box-shadow: 0 6px 16px rgba(46, 36, 26, .3);
+  text-align: left;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.note-open-text { margin: 0; font: italic 14.5px/1.4 var(--serif); overflow-wrap: anywhere; }
+.note-open-from { margin: 6px 0 0; font: 12px/1.3 var(--serif); color: #6b5238; }
+.note-open-close {
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  margin: -10px -13px -6px 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #5a4028;
+  font: 18px/1 var(--sans);
+}
+.note-open-close span {
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(117, 84, 54, .16);
+}
+.note-open-close:hover { transform: none; }
+.note-open-close:hover span { background: rgba(117, 84, 54, .28); }
+.note-open-close:focus-visible { outline: none; }
+.note-open-close:focus-visible span { outline: 2px solid #755436; outline-offset: 2px; }
 .room-caption {
   margin: 4px 0 0;
   font-size: 13px;
@@ -922,6 +1051,15 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 }
 .rail-copy { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; }
 .rail-copy:last-child { margin-bottom: 0; }
+.rail-memory-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
 .rail-narration { border-left: 2px solid rgba(226, 167, 111, 0.5); padding-left: 16px; }
 .guest-public-story {
   margin: 18px 0;
@@ -1575,6 +1713,11 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   }
   .door-cue { top: 13%; }
   .lamp-cue { bottom: 51%; right: 15%; }
+  .speech { max-height: 42%; }
+  .note-open { padding: 8px 11px; }
+  .note-open-text { font-size: 12.5px; line-height: 1.34; }
+  .note-open-from { margin-top: 4px; font-size: 11.5px; }
+  .note-open-close { margin: -8px -11px -8px 2px; }
   .note-bar, .night-hint, .room-controls { grid-column: 2; margin-top: 0; text-align: left; }
   .room-controls .room-verbs { justify-content: flex-start; margin-top: 6px; }
   .room-controls .verb { padding-inline: 10px; }
@@ -1618,7 +1761,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   .adopt-mini-scene .mini-mote,
   .adopt-mini-scene .mini-stash { animation: none !important; }
   .lightlayer, .lamp .glowpool, .lamp .gloworb,
-  .window-wash, .night-partner-pool, .room-verbs,
+  .window-wash, .beam, .glass, .window-bloom, .panelight, .hole, .lampcast, .room-verbs,
   .squishg, .headg, .dog-body, .dog-chest, .earg, #dog-eyes,
   .eyes-open, .eyes-happy, .eyes-side, .nap-eyes, .one-eye-eyes,
   .ballg, .kibbleg circle, .rugwarm, .leashg, #dogmove,

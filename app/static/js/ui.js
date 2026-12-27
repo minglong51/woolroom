@@ -34,6 +34,16 @@ export const uiMethods = {
       }
     },
 
+    // Escape closes what is layered over the room first; with nothing
+    // layered, it puts an opened note away.
+    closeLayers() {
+      const layered = this.showMemory || this.showSettings || this.showComposer;
+      this.showMemory = false;
+      this.showSettings = false;
+      this.showComposer = false;
+      if (!layered) this.woolNoteDismiss?.();
+    },
+
     cycleLayer(event) {
       const controls = [...event.currentTarget.querySelectorAll("button:enabled, a[href], input:enabled")]
         .filter((el) => el.getClientRects().length);

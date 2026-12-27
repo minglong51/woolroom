@@ -99,6 +99,7 @@ export function createState() {
     soundOn: false,
     woolLine: "",
     _woolLineTimer: null,
+    woolOpenNote: null,     // a partner's note, unfolded until it is put away
     woolShelf: [],
     woolPatches: [],
     woolNotes: [],

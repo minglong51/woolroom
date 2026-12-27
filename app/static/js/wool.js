@@ -181,10 +181,20 @@ export const sceneMethods = {
   },
 
   // ---- helpers ----
+  // A line lingers at least as long as it takes to read (~60ms a
+  // character), so a long one is not cut off by a short caller timer.
   _woolSay(line, ms = 5000) {
     this.woolLine = line;
     clearTimeout(this._woolLineTimer);
-    this._woolLineTimer = setTimeout(() => (this.woolLine = ""), ms);
+    const linger = Math.min(20000, Math.max(ms, (line || "").length * 60));
+    this._woolLineTimer = setTimeout(() => (this.woolLine = ""), linger);
+  },
+  // What the speech line shows. Body-language lines arrive wrapped in
+  // asterisks ("*a heart settles on the lamp*"); the wrapper is a wire
+  // convention, not something to read, so it is dropped at display time.
+  woolSpeech() {
+    const raw = this.woolLine || this.lastResponse?.text || "";
+    return raw.replace(/\*([^*\n]+)\*/g, "$1");
   },
   _woolFlash(cls, ms) {
     const scene = document.getElementById("wool-scene");
@@ -514,12 +524,29 @@ export const sceneMethods = {
       });
     } catch (_) { /* unseen again next load — worst case it waits longer */ }
   },
+  // A tapped note unfolds and stays open — no timer — until it is put away
+  // (its ×, or Escape). Focus moves to the × so a keyboard or screen-reader
+  // user hears the note and holds the way to dismiss it.
   woolNoteTap(note) {
     const name = this.applyAlias(note.by_display_name) || "your other human";
-    this._woolSay(`“${note.text}” — ${name}, left for you`, 6500);
+    this.woolOpenNote = { event_id: note.event_id, text: note.text, name };
     this.woolNotes = this.woolNotes.filter((n) => n.event_id !== note.event_id);
     this._woolMarkSeen(note);
     if (!this._wool.busy && !this.woolIsNight()) this._woolFlash("earflick", 500);
+    this.$nextTick(() => {
+      document.querySelector(".note-open-close")?.focus({ preventScroll: true });
+    });
+  },
+  woolNoteDismiss() {
+    if (!this.woolOpenNote) return;
+    const held = !!document.activeElement?.closest?.(".note-open");
+    this.woolOpenNote = null;
+    if (!held) return;
+    this.$nextTick(() => {
+      const next = [...document.querySelectorAll(".notepaper")]
+        .find((el) => el.getClientRects().length);
+      (next || document.getElementById("dogzone"))?.focus({ preventScroll: true });
+    });
   },
 
   // ---- shelf + rug patches from real kept moments ----

@@ -478,6 +478,7 @@ export const apiMethods = {
       this._cachePetCard(newPet, newCard || null);
       this.activePetId = newPet.id;
       this.woolLine = "";
+      this.woolOpenNote = null;
       this.lastResponse = null;
       this.woolNotes = [];
       this.woolHearts = [];

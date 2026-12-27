@@ -86,7 +86,7 @@
      2026-07-28: init ×2 → /api/me ×2, /api/quirks ×2, /api/memory ×2,
      /api/unseen-notes ×2, two 60s hour timers). -->
 <main x-data="woolroom()" class="root" :class="{ 'in-room': view === 'scene' }"
-      @keydown.escape.window="showMemory = false; showSettings = false; showComposer = false">
+      @keydown.escape.window="closeLayers()">
 
   <!-- Landing: no cookie yet. -->
   <section class="landing-shell" x-show="view === 'landing'" x-cloak>
@@ -294,7 +294,7 @@
            state: a playful MOOD shows in the hop gait, not permanent squint -->
       <div id="wool-scene" data-time="day" :data-coat="pet?.coat || 'red'"
            :data-species="pet?.species || 'cat'"
-           :class="{ ...woolTraceClasses(), ...woolPoseClasses(), [`state-${animState}`]: true, sleeping: animState === 'sleeping', hosting: pet?.visit?.role === 'host', 'partner-arrived': partnerArrivedFlash, 'guest-notice': guestNoticeFlash, hungry: !!pet?.hungry && !guest }"
+           :class="{ ...woolTraceClasses(), ...woolPoseClasses(), [`state-${animState}`]: true, sleeping: animState === 'sleeping', hosting: pet?.visit?.role === 'host', 'has-door': !!pet?.sibling, 'partner-arrived': partnerArrivedFlash, 'guest-notice': guestNoticeFlash, hungry: !!pet?.hungry && !guest }"
            :style="dogRigStyle() + '; ' + figureCoatStyle() + '; ' + woolTraceStyle()">
         <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -316,9 +316,44 @@
               <stop offset="1" stop-color="#8e7f69"/>
             </radialGradient>
             <linearGradient id="window-wash" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f4ecdc" stop-opacity=".2"/>
-              <stop offset="1" stop-color="#f4ecdc" stop-opacity="0"/>
+              <stop offset="0" stop-color="#fff6de" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#fff6de" stop-opacity="0"/>
             </linearGradient>
+            <linearGradient id="glass-day" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbf6e8"/>
+              <stop offset="1" stop-color="#eee6d1"/>
+            </linearGradient>
+            <linearGradient id="glass-dusk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7e3bd"/>
+              <stop offset=".62" stop-color="#f1b77c"/>
+              <stop offset="1" stop-color="#e99a62"/>
+            </linearGradient>
+            <linearGradient id="glass-night" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2b375f"/>
+              <stop offset="1" stop-color="#5b70a6"/>
+            </linearGradient>
+            <linearGradient id="beam-dusk" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffb061" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#ffb061" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="shade-hole" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#000"/>
+              <stop offset=".3" stop-color="#000" stop-opacity=".82"/>
+              <stop offset="1" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <!-- where the night shade lifts: the window, the moon, the lamplit
+                 rug, and a pool around each lamp. Their lamp's pool follows the
+                 same ember / afterglow / lit ladder as the lamp itself. -->
+            <mask id="night-shade-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="520">
+              <rect width="400" height="520" fill="#fff"/>
+              <rect class="hole hole-window" x="26" y="38" width="86" height="100" rx="9"/>
+              <circle class="hole hole-moon" cx="170" cy="76" r="26" fill="url(#shade-hole)"/>
+              <ellipse class="hole hole-room" cx="200" cy="392" rx="250" ry="214" fill="url(#shade-hole)"/>
+              <ellipse class="hole hole-rug" cx="200" cy="452" rx="184" ry="88" fill="url(#shade-hole)"/>
+              <ellipse class="hole hole-self" cx="53" cy="322" rx="168" ry="178" fill="url(#shade-hole)"/>
+              <ellipse class="hole hole-partner" :data-state="woolPartnerLampState()"
+                       cx="349" cy="322" rx="168" ry="178" fill="url(#shade-hole)"/>
+            </mask>
             <radialGradient id="lamppool" cx=".5" cy=".5" r=".5">
               <stop offset="0" stop-color="#f4b96a" stop-opacity=".5"/><stop offset="1" stop-color="#f4b96a" stop-opacity="0"/>
             </radialGradient>
@@ -327,13 +362,21 @@
           <rect class="floorr" y="336" width="400" height="184" fill="url(#floor-wool)"/>
           <path d="M0 336 h400" stroke="#f4ecdc" stroke-width="2.4" stroke-dasharray="7 6" class="seam"/>
 
-          <!-- window: near-neutral glass, stitched frame -->
-          <!-- window stitching dimmed into the wool: bright accents must respond,
-               and the window doesn't — so it recedes instead -->
-          <rect x="28" y="40" width="82" height="96" rx="8" class="winglass" fill="#d8d3c6" stroke="#f4ecdc" stroke-width="2.2" stroke-dasharray="6 5" stroke-opacity=".55"/>
-          <path d="M69 40 v96 M28 88 h82" stroke="#f4ecdc" stroke-width="2" opacity=".45"/>
+          <!-- window: the room's daylight. The glass is the hour (pale by
+               day, amber at dusk, moon-blue at night), it blooms onto the
+               wall, and its shaft falls across the floor: light, not dye. -->
+          <g class="windowg" aria-hidden="true">
+            <rect class="window-bloom" x="14" y="26" width="110" height="124" rx="22"/>
+            <rect x="28" y="40" width="82" height="96" rx="8" class="winglass" fill="url(#glass-day)"/>
+            <rect x="28" y="40" width="82" height="96" rx="8" class="glass glass-dusk" fill="url(#glass-dusk)"/>
+            <rect x="28" y="40" width="82" height="96" rx="8" class="glass glass-night" fill="url(#glass-night)"/>
+            <rect x="28" y="40" width="82" height="96" rx="8" class="winframe" fill="none" stroke-width="2.2" stroke-dasharray="6 5"/>
+            <path class="winbars" d="M69 40 v96 M28 88 h82" stroke-width="2"/>
+          </g>
           <path class="window-wash" d="M28 136 H110 L250 520 H0 Z"
                 fill="url(#window-wash)" pointer-events="none"/>
+          <path class="beam beam-dusk" d="M28 136 H110 L400 446 V520 H96 Z"
+                fill="url(#beam-dusk)" pointer-events="none"/>
           <g class="focusmote" aria-hidden="true">
             <circle cx="132" cy="166" r="2.7" fill="#f4ecdc"/>
             <path d="M124 166 h16 M132 158 v16" stroke="#f4ecdc" stroke-width=".8" opacity=".6"/>
@@ -560,6 +603,20 @@
             <circle class="dustp" id="dust2" r="3" fill="#cfc2a8"/>
           </g>
 
+          <!-- night falls on the room, never on the little one: the shade and
+               the lamps' cast are painted beneath the figures, so a grey coat
+               keeps its own wool against the darkened rug. -->
+          <rect class="shade-night lightlayer" width="400" height="520" fill="#232b47"
+                mask="url(#night-shade-mask)"/>
+          <!-- the window's four panes, fallen on the floor: high and pale by
+               day, long and amber at dusk, a cool patch of moon at night -->
+          <path class="panelight pane-day" d="M62 350 L92 350 L103 370 L74 370 Z M76 374 L106 374 L118 394 L88 394 Z M96 350 L126 350 L138 370 L108 370 Z M111 374 L140 374 L152 394 L122 394 Z"/>
+          <path class="panelight pane-dusk" d="M96 348 L134 348 L181 372 L143 372 Z M153 378 L190 378 L238 402 L200 402 Z M138 348 L176 348 L223 372 L186 372 Z M195 378 L233 378 L280 402 L242 402 Z"/>
+          <path class="panelight pane-night" d="M88 352 L118 352 L137 372 L108 372 Z M112 378 L142 378 L162 398 L132 398 Z M122 352 L152 352 L172 372 L142 372 Z M147 378 L176 378 L196 398 L166 398 Z"/>
+          <ellipse class="lampcast cast-self" cx="53" cy="340" rx="128" ry="142" fill="url(#lamppool)"/>
+          <ellipse class="lampcast cast-partner" :data-state="woolPartnerLampState()"
+                   cx="349" cy="340" rx="128" ry="142" fill="url(#lamppool)"/>
+
           <!-- the little one of the room: one silhouette that breathes.
                Species art is injected from figures.js via x-html — <template>
                doesn't parse inside <svg>, and string injection keeps exactly
@@ -595,30 +652,37 @@
             <rect width="400" height="520" fill="#e8823c" opacity=".16" style="mix-blend-mode:multiply"/>
             <rect width="400" height="520" fill="#ffb56a" opacity=".18" style="mix-blend-mode:soft-light"/>
           </g>
-          <g class="light-night lightlayer">
-            <rect width="400" height="520" fill="#25304d" opacity=".19" style="mix-blend-mode:multiply"/>
-            <rect width="400" height="520" fill="#1c2740" opacity=".04"/>
-            <ellipse cx="58" cy="410" rx="150" ry="110" fill="url(#lamppool)"/>
-            <ellipse class="night-partner-pool" :data-state="woolPartnerLampState()"
-                     cx="342" cy="410" rx="150" ry="110" fill="url(#lamppool)"/>
-            <ellipse cx="200" cy="450" rx="140" ry="66" fill="url(#lamppool)" opacity=".45"/>
-          </g>
+          <rect class="veil-night lightlayer" width="400" height="520" fill="#25304d"/>
         </svg>
 
-        <!-- speech as breath: the pet's line floats in the room, then fades.
-             History stays reachable in the memory drawer. aria-live: the
-             pet's speech is the product's core output — announce it. -->
-        <p class="utter" :class="{ show: woolLine || lastResponse }" role="status"
-           aria-live="polite" aria-atomic="true"
-           x-text="woolLine || (lastResponse ? lastResponse.text : '')"></p>
+        <!-- speech as breath: the pet's line floats over its own head, on
+             the open wall beside the door, then fades. History stays
+             reachable in the memory drawer. aria-live: the pet's speech is
+             the product's core output — announce it. A partner's note opens
+             here as paper and stays until it is put away. -->
+        <div class="speech">
+          <div class="note-open" x-show="woolOpenNote" x-cloak x-transition
+               role="group" aria-label="a note left for you">
+            <button type="button" class="note-open-close" @click="woolNoteDismiss()"
+                    aria-label="put the note away"
+                    aria-describedby="note-open-text note-open-from"><span aria-hidden="true">×</span></button>
+            <p id="note-open-text" class="note-open-text"
+               x-text="woolOpenNote ? `“${woolOpenNote.text}”` : ''"></p>
+            <p id="note-open-from" class="note-open-from"
+               x-text="woolOpenNote ? `— ${woolOpenNote.name}, left for you` : ''"></p>
+          </div>
+          <p class="utter" :class="{ show: woolSpeech() }" role="status"
+             aria-live="polite" aria-atomic="true"
+             x-text="woolSpeech()"></p>
+        </div>
 
         <button class="scene-cue lamp-cue" x-cloak
-                x-show="!guest && hasPartner() && !lampKnown && !onboardingStep && !woolLine && !lastResponse"
+                x-show="!guest && hasPartner() && !lampKnown && !onboardingStep && !woolLine && !lastResponse && !woolOpenNote"
                 @click="dismissCue('lamp')" aria-label="dismiss lamp hint">
           tap their lamp<br>to send a heart <span>×</span>
         </button>
         <button class="scene-cue door-cue" x-cloak
-                x-show="doorUndiscovered() && !onboardingStep && !woolLine && !lastResponse"
+                x-show="doorUndiscovered() && !onboardingStep && !woolLine && !lastResponse && !woolOpenNote"
                 @click="dismissCue('door')" aria-label="dismiss door hint">
           tap the door to visit<br>double-tap to send <span x-text="pet?.name"></span> <span>×</span>
         </button>
@@ -670,8 +734,14 @@
         </div>
         <div class="rail-story rail-story-owner" x-show="!guest" x-cloak>
           <p class="rail-kicker tiny muted">this room, kept between you</p>
-          <h2 class="rail-title">the room remembers quietly</h2>
-          <p class="rail-copy muted">two lamps, folded notes, traces in the wool, and a journal only the two of you keep.</p>
+          <div x-show="!railMemory()">
+            <h2 class="rail-title">the room remembers quietly</h2>
+            <p class="rail-copy muted">two lamps, folded notes, traces in the wool, and a journal only the two of you keep.</p>
+          </div>
+          <div class="rail-memory" x-show="railMemory()" x-cloak>
+            <h2 class="rail-title rail-memory-line" x-text="railMemory() ? `“${railMemory().fragment}”` : ''"></h2>
+            <p class="rail-copy muted" x-text="railMemory()?.when"></p>
+          </div>
         </div>
         <div class="rail-narration" x-show="coupleRhythmLine() || stagePresenceLine()" x-cloak>
           <p class="rail-kicker tiny muted" x-show="!guest"
