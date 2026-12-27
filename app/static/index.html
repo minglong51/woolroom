@@ -370,16 +370,16 @@
             <g class="flareg"><rect x="30" y="288" width="46" height="60" rx="5" fill="none" stroke="#ffd9a0" stroke-width="3"/></g>
             <rect x="32" y="290" width="42" height="56" rx="4" fill="#efe4cb"/>
             <circle class="gloworb" cx="53" cy="318" r="15" fill="#ffcf8f"/>
-            <!-- a ♥ pressed here while you were away waits until you touch the lamp -->
-            <g class="heartg heartwait" x-show="woolHearts.length" x-cloak>
-              <path d="M53 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
-                fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
-            </g>
             <rect x="32" y="290" width="42" height="56" rx="4" fill="none" stroke="#5a4636" stroke-width="2.8"/>
             <path d="M53 290 v56 M32 318 h42" stroke="#5a4636" stroke-width="2.2"/>
             <rect x="28" y="284" width="50" height="7" rx="3" fill="#5a4636"/>
             <rect x="35" y="346" width="6" height="7" fill="#5a4636"/>
             <rect x="65" y="346" width="6" height="7" fill="#5a4636"/>
+            <!-- a ♥ pressed here while you were away waits until you touch the lamp -->
+            <g class="heartg heartwait" x-show="woolHearts.length" x-cloak>
+              <path d="M53 306 c-4 -5.5 -11 -2.4 -9.5 3 c.8 4 5.5 6.3 9.5 9.5 c4 -3.2 8.7 -5.5 9.5 -9.5 c1.5 -5.4 -5.5 -8.5 -9.5 -3 Z"
+                fill="#96412c" stroke="#fff0c7" stroke-width="1.4"/>
+            </g>
             <text x="53" y="368" class="lampname" text-anchor="middle"
                   x-text="(user?.display_name || 'you').toLowerCase()"></text>
           </g>
@@ -529,27 +529,29 @@
           <!-- settle-notes: whispers you haven't heard yet, folded and waiting
                by your lamp. tap one and the room reads it to you. (static
                slots, not x-for: <template> doesn't parse inside SVG) -->
+          <defs>
+            <g id="folded-note" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M-15 -13 H8 L18 -3 V10 Q18 13 15 13 H-15 Q-18 13 -18 10 V-10 Q-18 -13 -15 -13 Z"
+                    fill="#fff3ce" stroke="#755436" stroke-width="2"/>
+              <path d="M8 -13 V-3 H18 Z" fill="#d9b77f" stroke="#755436" stroke-width="1.6"/>
+              <path d="M-11 -3 H2 M-11 4 H8" fill="none" stroke="#96683d" stroke-width="2"/>
+            </g>
+          </defs>
           <g class="notesg">
-            <g class="hotspot notepaper" transform="translate(100 372)" x-show="woolNotes[0]"
+            <g class="hotspot notepaper" transform="translate(99 396)" x-show="woolNotes[0]"
                @click="woolNoteTap(woolNotes[0])" @keydown.enter.prevent="woolNoteTap(woolNotes[0])" @keydown.space.prevent="woolNoteTap(woolNotes[0])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
-              <circle r="14" fill="transparent"/>
-              <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
-              <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
+              <circle r="24.5" fill="transparent"/>
+              <use href="#folded-note"/>
             </g>
-            <g class="hotspot notepaper" transform="translate(124 386) rotate(8)" x-show="woolNotes[1]"
+            <g class="hotspot notepaper" transform="translate(49 399)" x-show="woolNotes[1]"
                @click="woolNoteTap(woolNotes[1])" @keydown.enter.prevent="woolNoteTap(woolNotes[1])" @keydown.space.prevent="woolNoteTap(woolNotes[1])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
-              <circle r="14" fill="transparent"/>
-              <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
-              <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
+              <circle r="24.5" fill="transparent"/>
+              <use href="#folded-note" transform="rotate(-8)"/>
             </g>
-            <g class="hotspot notepaper" transform="translate(98 400) rotate(-6)" x-show="woolNotes[2]"
+            <g class="hotspot notepaper" transform="translate(25 444)" x-show="woolNotes[2]"
                @click="woolNoteTap(woolNotes[2])" @keydown.enter.prevent="woolNoteTap(woolNotes[2])" @keydown.space.prevent="woolNoteTap(woolNotes[2])" role="button" tabindex="0" aria-label="a note left for you — tap to read">
-              <circle r="14" fill="transparent"/>
-              <rect x="-8" y="-6" width="16" height="12" rx="1.5" fill="#e8dcc4" stroke="#c4b493" stroke-width="1.4"/>
-              <path d="M-10 -7 l7 7 h-7 Z" fill="#d3c5a4"/>
-              <path d="M-3 -1 h8 M-3 2 h6" stroke="#a4977e" stroke-width="1" opacity=".7"/>
+              <circle r="24.5" fill="transparent"/>
+              <use href="#folded-note" transform="rotate(6)"/>
             </g>
           </g>
 

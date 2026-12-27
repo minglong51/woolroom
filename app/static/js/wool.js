@@ -147,12 +147,30 @@ export const sceneMethods = {
         }
       } else if (roll < 0.85) {
         this._woolFlash("earflick", 500);
+      } else if (!sideEyeing && (this.woolHearts.length || this.woolNotes.length)) {
+        this._woolTraceGlance();
       } else if (!sideEyeing) {
         // a slow look-away, held for a breath, then back
         this._woolFlash("sideeye", 1700);
       }
     }
     this._woolIdleSchedule();
+  },
+  _woolTraceGlance() {
+    const scene = document.getElementById("wool-scene");
+    if (!scene || scene.dataset.time === "night" || this.pet?.visit?.role === "away") return;
+    if (this.actingAction || this._wool.eventDraining || this._wool.eventQueue.length) return;
+    if (scene.matches(".stroking, .happy, .sideeye, .pose-focusmote, .headtilt, .shakeoff")) return;
+    const eyes = document.getElementById("dog-eyes");
+    const target = scene.querySelector(this.woolHearts.length ? ".heartwait" : ".notepaper");
+    if (!eyes || !target) return;
+    const from = eyes.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const dx = to.x + to.width / 2 - (from.x + from.width / 2);
+    const dy = to.y + to.height / 2 - (from.y + from.height / 2);
+    const scale = 6 / Math.max(6, Math.hypot(dx, dy));
+    eyes.style.setProperty("--trace-look", `translate(${dx * scale}px, ${dy * scale}px)`);
+    this._woolFlash("tracegaze", 1700);
   },
 
   // ---- gait: mood picks the gait ----
@@ -190,6 +208,7 @@ export const sceneMethods = {
     const w = this._wool;
     if (w.busy) return false;
     w.busy = true;
+    document.getElementById("wool-scene")?.classList.remove("tracegaze");
     try { await fn(); } finally {
       w.busy = false;
       // rooms fill slowly — but they do fill: refresh the shelf and rug

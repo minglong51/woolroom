@@ -645,6 +645,14 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 #wool-scene.hungry .kibble-hint { opacity: .55; }
 /* bowl-gaze: a hungry cat's eyes keep drifting to the bowl */
 #wool-scene.bowlgaze #dog-eyes { transform: translate(-4px, 3px); transition: transform .5s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  #wool-scene.tracegaze:not(.sleeping, .dogsleep, [data-time="night"]) #dog-eyes {
+    animation: tracegaze 1.7s ease-in-out;
+  }
+}
+@keyframes tracegaze {
+  24%, 74% { transform: var(--trace-look); }
+}
 .rugwarm { opacity: 0; transition: opacity 2s ease; }
 #wool-scene.trace-rug .rugwarm { opacity: var(--trace-rug-opacity, .55); }
 .leashg {
@@ -844,9 +852,10 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 }
 .lamp-cue { bottom: 47%; right: 9%; border-radius: 14px 14px 3px 14px; }
 .door-cue { top: 24%; left: 5%; border-radius: 14px 14px 14px 3px; }
-.notepaper rect { x: -10px; y: -7px; width: 20px; height: 14px; fill: #fff3ce; stroke: #755436; stroke-width: 1.7; }
-.notepaper path:first-of-type { fill: #96683d; }
-.notepaper { filter: drop-shadow(0 1px 4px #ffe2a1); }
+.notepaper use { filter: drop-shadow(0 2px 2px rgba(74, 60, 44, .28)); }
+.hosting .notepaper:first-child { transform: translate(40px, 396px); }
+.hosting .notepaper:nth-child(2) { transform: translate(25px, 444px); }
+.hosting .notepaper:nth-child(3) { transform: translate(28px, 493px); }
 .status:empty { margin: 0; min-height: 0; }
 
 .glass-tap-wrap {
