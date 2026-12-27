@@ -122,7 +122,7 @@ def test_guest_grant_404_when_flag_off(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_guest_cookie_passes_site_gate_as_guest(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setenv("HOME_TZ", "America/Los_Angeles")
+    monkeypatch.setenv("HOME_TZ", "America/Vancouver")
     app = _load_app(tmp_path, monkeypatch, site_password="den-word")
 
     with TestClient(app) as client:

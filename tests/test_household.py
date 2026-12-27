@@ -235,13 +235,13 @@ def test_visit_playdate_round_trip(tmp_path: Path, monkeypatch) -> None:
 def test_playdate_waits_until_room_morning(tmp_path: Path, monkeypatch) -> None:
     from datetime import datetime
 
-    app = _load_app(tmp_path, monkeypatch, home_tz="America/Los_Angeles")
+    app = _load_app(tmp_path, monkeypatch, home_tz="America/Vancouver")
     with TestClient(app) as owner, TestClient(app) as partner:
         cat = _household(owner, partner)
         second = _adopt_second_cat(owner)
         _confirm_second(partner, second["id"])
         for client in (owner, partner):
-            assert client.get("/api/me").headers["X-Room-Timezone"] == "America/Los_Angeles"
+            assert client.get("/api/me").headers["X-Room-Timezone"] == "America/Vancouver"
         monkeypatch.setattr("app.runtime.actions.local_now", lambda: datetime(2026, 1, 2, 4, 59))
         blocked = owner.post("/api/visit", json={"pet_id": cat["id"]})
         assert blocked.status_code == 409
