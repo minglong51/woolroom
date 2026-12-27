@@ -643,6 +643,19 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 #wool-scene.dogsleep .squishg[data-species="pig"] .headg {
   translate: 0 calc(38px + var(--dog-head-y, 0px));
 }
+#wool-scene.dogsleep .squishg:is([data-species="dog"], [data-species="pig"]) .earg {
+  translate: 0 var(--dog-ear-y, 0px);
+}
+#wool-scene.dogsleep .squishg[data-species="pebble"] { scale: 1.04 1.16; }
+#wool-scene.dogsleep .squishg[data-species="pebble"] .dog-body { filter: brightness(1.05); }
+#wool-scene.dogsleep .squishg[data-species="pebble"] .headg {
+  transform-origin: 200px 421px;
+  translate: -4px -1px;
+  rotate: -7deg;
+}
+#wool-scene.dogsleep .squishg[data-species="pebble"] .nap-eyes path { stroke-width: 2.6; }
+#wool-scene.dogsleep .squishg[data-species="pebble"] .dog-chest { translate: 0 5px; }
+#wool-scene.dogsleep .squishg[data-species="pebble"] .tailg { translate: -4px 4px; }
 #wool-scene.dogsleep .tailg { animation: none; translate: 4px 0; }
 #wool-scene.dogsleep .brushstreak { opacity: 0; }
 .eyes-open, .eyes-happy, .eyes-side, .nap-eyes, .one-eye-eyes { transition: opacity 0.3s ease; }
@@ -690,7 +703,11 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 }
 
 /* objects + traces (tenet 5: evidence in the room) */
-.ballg { transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.ballg {
+  transform-box: view-box;
+  transform-origin: 310px 460px;
+  transition: transform 1.1s cubic-bezier(.22, .55, .44, 1);
+}
 .kibbleg circle { transition: opacity 0.4s ease; }
 #wool-scene.trace-kibble .kibbleg circle { opacity: var(--trace-kibble-opacity, .6); }
 /* the bowl calls when it's been a while: a soft glow + fill-me kibble hints */
@@ -1614,10 +1631,23 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
 /* ---------- responsive ---------- */
 @media (min-width: 1081px) {
   .root.in-room { padding-block: 14px; }
-  .scene-stage { grid-template-columns: clamp(350px, calc((100dvh - 276px) / 1.3), 620px) minmax(280px, 330px); }
-  .room-controls { margin-top: 4px; }
-  .room-controls .room-verbs { margin-top: 4px; }
-  .room-controls .verb { padding-inline: 10px; }
+  .scene-stage {
+    grid-template-columns: clamp(280px, calc((100dvh - 120px) / 1.3), 620px) minmax(330px, 400px);
+    grid-template-rows: auto auto 1fr;
+    row-gap: 14px;
+  }
+  .room-col { display: contents; }
+  #wool-scene { grid-area: 1 / 1 / -1 / 2; }
+  .note-bar, .night-hint, .room-controls { grid-column: 2; margin-top: 0; text-align: left; }
+  .room-controls .room-verbs { margin-top: 8px; }
+  .room-controls .verb { flex: 1; padding-inline: 10px; }
+  .scene-rail {
+    grid-area: 3 / 2;
+    align-self: stretch;
+    contain: size;
+    overflow-y: auto;
+  }
+  .guest-scene .scene-rail { grid-row: 1 / -1; }
 }
 
 @media (max-width: 1080px) {
@@ -1693,7 +1723,7 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
   .root { padding: 10px 20px; }
   .scene:not(.guest-scene) {
     display: grid;
-    grid-template-columns: min(40vw, 80dvh) minmax(0, 420px);
+    grid-template-columns: min(40vw, calc((100dvh - 20px) / 1.3)) minmax(0, 420px);
     grid-template-rows: auto auto 1fr auto;
     gap: 12px 24px;
     justify-content: center;
@@ -1712,7 +1742,6 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
     max-width: none;
     margin: 0;
   }
-  .scene:not(.guest-scene) #wool-scene > svg { margin-top: -12%; }
   .shelfg > .hotspot:first-of-type { translate: -60px; }
   .shelfg > .hotspot:nth-of-type(2) { translate: -32px; }
   .shelfg > .hotspot > circle:first-child { r: 29px; }
@@ -1721,11 +1750,10 @@ button:disabled { opacity: 0.4; cursor: default; transform: none; }
     top: 12px;
     left: 20px;
     transform: none;
-    width: min(40vw, 80dvh);
+    width: min(40vw, calc((100dvh - 20px) / 1.3));
   }
   .door-cue { top: 13%; }
   .lamp-cue { bottom: 51%; right: 15%; }
-  .speech { max-height: 42%; }
   .note-open { padding: 8px 11px; }
   .note-open-text { font-size: 12.5px; line-height: 1.34; }
   .note-open-from { margin-top: 4px; font-size: 11.5px; }

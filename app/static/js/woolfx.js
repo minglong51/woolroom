@@ -220,15 +220,18 @@ export const woolFxMethods = {
       clearTimeout(this._wool.ballResetTimer);
       this._wool.ballResetTimer = null;
       const ball = document.getElementById("roomball");
-      if (ball) ball.style.transform = "translate(-160px, 10px) rotate(-200deg)";
+      const contactX = this.pet?.visit?.role === "host" ? 218 : 146;
+      const travel = contactX - 310;
+      if (ball && !this._wool.reduceMotion) {
+        ball.style.transform = `translate(${travel}px, 7px) rotate(${travel / 12}rad)`;
+      }
       this._woolFlash("alert", 700);
-      await this._woolWait(400);
-      await this._woolTravel(-30, 14, true);
-      await this._woolFrame(420, (t) => this._woolSetGait(
-        1 + 0.06 * Math.sin(Math.PI * t * 3), 1 - 0.07 * Math.sin(Math.PI * t * 3),
-        3 * Math.sin(Math.PI * t * 3)));
+      await this._woolWait(640);
       await this._woolCrouch(140);
-      await this._woolHop(this._wool.px, this._wool.py, -56, 16, 340);
+      const pawOffset = this.pet?.species === "cat" ? 14 : 32;
+      const landingX = contactX + pawOffset * (this.pet?.render_scale || 1) - 200;
+      await this._woolHop(this._wool.px, this._wool.py, landingX, 10, 340);
+      if (ball) ball.style.transform = "translate(0px, 0px) rotate(0rad)";
       this._woolFlash("happy", 1800);
       await this._woolWait(1500);
       await this._woolTravel(0, 0, false);
