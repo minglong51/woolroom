@@ -24,6 +24,10 @@ function woolroom() {
       try {
         this.bookmarkAcknowledged = localStorage.getItem("woolroom_bookmark_ack") === "1";
       } catch (_) { /* private mode etc. */ }
+      try {
+        this.lampKnown = localStorage.getItem("woolroom_lamp_known") === "1";
+        this.doorKnown = localStorage.getItem("woolroom_door_known") === "1";
+      } catch (_) {}
       await Promise.all([
         this.loadMe(),
         this.loadVoice(),
@@ -36,11 +40,6 @@ function woolroom() {
         this.connectWs();
         this._maybeStartOnboarding();
       }
-      // Window-on-the-wall sky gradient tracks local time of day. One minute
-      // resolution is fine for a slow ambient effect.
-      this._hourTimer = setInterval(() => {
-        this.currentHour = new Date().getHours() + new Date().getMinutes() / 60;
-      }, 60000);
     },
 
     _dismissBootSplash() {

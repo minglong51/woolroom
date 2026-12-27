@@ -10,6 +10,47 @@ export const uiMethods = {
       this._guestNoticeTimer = setTimeout(() => (this.guestNoticeFlash = false), 900);
     },
 
+    syncLayer(layer, open) {
+      if (open === !!layer.returnFocus) return;
+      if (open) {
+        layer.returnFocus = document.activeElement;
+        this.$nextTick(() => requestAnimationFrame(() => {
+          if (layer.returnFocus) layer.querySelector("button").focus({ preventScroll: true });
+        }));
+      }
+      for (let node = layer; node !== this.$root; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling !== node && !sibling.matches(".drawer-backdrop")) sibling.inert = open;
+        }
+      }
+      if (!open) {
+        const opener = layer.returnFocus;
+        layer.returnFocus = null;
+        this.$nextTick(() => {
+          const target = opener?.getClientRects().length && opener !== document.body
+            ? opener : document.querySelector('[aria-controls="room-journal"]');
+          target?.focus({ preventScroll: true });
+        });
+      }
+    },
+
+    // Escape closes what is layered over the room first; with nothing
+    // layered, it puts an opened note away.
+    closeLayers() {
+      const layered = this.showMemory || this.showSettings || this.showComposer;
+      this.showMemory = false;
+      this.showSettings = false;
+      this.showComposer = false;
+      if (!layered) this.woolNoteDismiss?.();
+    },
+
+    cycleLayer(event) {
+      const controls = [...event.currentTarget.querySelectorAll("button:enabled, a[href], input:enabled")]
+        .filter((el) => el.getClientRects().length);
+      const i = controls.indexOf(document.activeElement);
+      controls[(i + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
+    },
+
     _maybeStartOnboarding() {
       if (this.guest) return; // the narration is for the humans whose room it is
       let seen = false;
@@ -19,6 +60,8 @@ export const uiMethods = {
       // would feel like a tutorial. Narration over the cat feels like room
       // settling-in.
       setTimeout(() => {
+        if (this.view !== "scene" || !this.onboardingLines.length
+            || this.showMemory || this.showSettings || this.showCeremony || this.showComposer) return;
         this.onboardingStep = 1;
         this._advanceOnboarding();
       }, 2000);

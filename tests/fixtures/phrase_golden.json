@@ -84,13 +84,13 @@
    }
   },
   "wool": {
-   "lamp_hearts_many": "{name} left {count} warm thoughts on your lamp while you were away.",
-   "lamp_hearts_one": "{name} left a warm thought on your lamp while you were away.",
+   "lamp_hearts_many": "{name} left hearts on your lamp while you were away.",
+   "lamp_hearts_one": "{name} left a heart on your lamp while you were away.",
    "lamp_self_known": "your lamp knew you were here before you did.",
    "lump_joke": "nothing lives under this rug. (something small absolutely lives under this rug.)",
    "night_refusals": [
     "shh. down for the night. (one ear twitches, settling.)",
-    "mm. your pet reopens at first light."
+    "the lamps are awake. leave a quiet note for morning."
    ]
   }
  },
@@ -1378,7 +1378,7 @@
  },
  "index_voice": {
   "ADOPT_KICKER": "bringing someone home",
-  "ADOPT_SUB": "this should feel like meeting it, not configuring it.",
+  "ADOPT_SUB": "there’s a warm spot on the rug.",
   "ADOPT_TITLE": "name your pet. then pick the two habits it keeps for good.",
   "CEREMONY_CARD_BUTTON": "meet it",
   "CEREMONY_CARD_NOTE": "is waiting to meet you. it arrived with one habit sewn in; the second is yours to choose.",

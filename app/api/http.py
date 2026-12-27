@@ -31,7 +31,7 @@ from app.data.species import SPECIES_REGISTRY, coats_for
 from app.engine.quirks import get_pose_detail_for_pet
 from app.memory import buffer, moments
 from app.memory import core as core_memory
-from app.runtime import visits
+from app.runtime import actions, visits
 from app.runtime.actions import ActionIn, perform_action
 from app.runtime.pet_state import (
     HUNGRY_AFTER_MINUTES,
@@ -384,6 +384,7 @@ async def me(
     session: AsyncSession = Depends(db),
 ) -> dict:
     namespace = request.app.state.auth_namespace
+    response.headers["X-Room-Time"] = iso_z(utc_now())
     pending_token = request.cookies.get(namespace.pending_invite_cookie)
     response.headers["Cache-Control"] = "private, no-store"
     guest = bool(getattr(request.state, "guest", False)) or (
@@ -428,6 +429,8 @@ async def me(
             "guest": False,
             "card": None,
         }
+    if settings.home_tz:
+        response.headers["X-Room-Timezone"] = settings.home_tz
     pets = await repo.get_pets_for_user(session, user.id)
     pet = await repo.resolve_active_pet(session, user)
     pet_dict = await build_scene_payload(session, pet, current_user_id=user.id) if pet else None
@@ -848,6 +851,8 @@ async def start_visit(
         if participant is None or participant.confirmed_adoption_at is None:
             raise HTTPException(status_code=403, detail="not your room")
     async with channel.mutation_guard(visitor_pet.id), channel.mutation_guard(host_pet.id):
+        if actions.room_asleep():
+            raise HTTPException(status_code=409, detail="asleep until morning.")
         visits.start_visit(
             visit_id=f"visit:{repo.gen_id(10)}",
             host_pet_id=host_pet.id,

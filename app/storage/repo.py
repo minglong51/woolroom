@@ -301,7 +301,9 @@ def _trace_freshness(created_at: datetime) -> str:
     return "earlier"
 
 
-_INTERACTION_TYPES = ("greet", "feed", "pet", "walk", "call", "message", "play", "visit", "host")
+_INTERACTION_TYPES = (
+    "greet", "feed", "pet", "walk", "call", "message", "heart", "play", "visit", "host",
+)
 
 
 async def recent_shared_trace(session: AsyncSession, pet_id: str) -> dict | None:
@@ -505,16 +507,19 @@ async def recent_room_notes(
     for event, display_name in result.all():
         freshness = _trace_freshness(event.created_at)
         actor_name = display_name or "your other human"
+        kind = event.event_type
+        if kind == "message" and (event.meta.get("text") or "").strip() == "♥":
+            kind = "heart"
         notes.append(
             {
                 "event_id": event.id,
-                "event_type": event.event_type,
+                "event_type": kind,
                 "user_id": event.user_id,
                 "display_name": actor_name,
                 "freshness": freshness,
                 "created_at": event.created_at.isoformat(),
                 "line": _room_note_line(
-                    event.event_type,
+                    kind,
                     display_name=actor_name,
                     freshness=freshness,
                     current_user_id=current_user_id,
@@ -540,7 +545,7 @@ async def unseen_message_notes(
         .outerjoin(User, User.id == BufferEvent.user_id)
         .where(
             BufferEvent.pet_id == pet_id,
-            BufferEvent.event_type == "message",
+            BufferEvent.event_type.in_(("message", "heart")),
             BufferEvent.user_id.is_not(None),
             BufferEvent.user_id != viewer_id,
             BufferEvent.seen_at.is_(None),

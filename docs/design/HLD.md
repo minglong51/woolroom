@@ -1,6 +1,6 @@
 # woolroom — High-Level Design
 
-**Refreshed:** 2026-09-04 (site identity composition boundary)
+**Refreshed:** 2026-12-26 (optional room clock and overnight playdate gate)
 
 woolroom is a self-hostable shared ambient pet: one quiet animal in a small
 room, kept by two people. A rule-driven brain (mood drift, memory, seeded
@@ -82,6 +82,11 @@ in-process.
 - **API** (`app/api/`) — REST for actions/room admin, one WebSocket for
   scene state and presence. Auth is a signed session cookie; an optional
   outer site password and a read-only guest mode sit in front.
+  With `HOME_TZ` set, signed-in partners share room time via `/api/me` and
+  the server enforces overnight rest for actions and playdates. Otherwise
+  browsers follow local time and the server imposes no overnight lock.
+  Guests use their own timezone. Lamp hearts travel
+  through message delivery and have their own journal event type.
 - **Runtime** (`app/runtime/`) — the respond pipeline: ignore check → LLM
   (optional) → output validator → deterministic phrasebook fallback.
   Utterances are rate-limited; body language is not. Also scene fx, shared

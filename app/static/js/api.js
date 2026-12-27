@@ -169,6 +169,13 @@ export const apiMethods = {
     async loadMe(allowPendingJoin = true) {
       const r = await fetch("/api/me", { credentials: "same-origin" });
       const data = await r.json();
+      const clock = new Intl.DateTimeFormat("en", {
+        timeZone: r.headers.get("X-Room-Timezone") || undefined,
+        hourCycle: "h23", hour: "2-digit",
+      });
+      const offset = (Date.parse(r.headers.get("X-Room-Time")) || Date.now()) - Date.now();
+      this.roomHour = () => Number(clock.format(Date.now() + offset));
+      this._woolApplyHour();
       this._resetPetCards();
       this.user = data.user;
       this.guest = !!data.guest;
@@ -462,7 +469,6 @@ export const apiMethods = {
 
     _applyRoomSwitch(newPet, newCard) {
       if (!newPet?.id) return;
-      try { localStorage.setItem("woolroom_door_known", "1"); } catch (_) {}
       const prevId = this.pet?.id;
       // Snapshot the visit diff-base BEFORE this.pet moves to the new room —
       // _applyPetState otherwise diffs the new visit against itself and the
@@ -472,11 +478,14 @@ export const apiMethods = {
       this._cachePetCard(newPet, newCard || null);
       this.activePetId = newPet.id;
       this.woolLine = "";
+      this.woolOpenNote = null;
       this.lastResponse = null;
       this.woolNotes = [];
       this.woolHearts = [];
       this.woolShelf = [];
       this.woolPatches = [];
+      this.memory = null;
+      this.railKept = null;
       this.localRoomNotes = [];
       // Reset first: the old room's guest art is cleared before the new
       // payload's beats fire, so a stale _visitorArt can't trigger them.
@@ -501,6 +510,8 @@ export const apiMethods = {
     async startVisitAndFollow() {
       // Double-tap on the door: this room's little one comes along next door.
       if (this.guest || !this.pet?.id || !this.pet?.sibling) return;
+      this._woolApplyHour();
+      if (this.roomAsleep) return;
       const fromId = this.pet.id;
       const toId = this.pet.sibling.id;
       try {

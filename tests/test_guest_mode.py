@@ -72,6 +72,7 @@ def _load_app(
             sys.modules.pop(name)
 
     main = importlib.import_module("app.main")
+    monkeypatch.setattr("app.runtime.actions.room_asleep", lambda: False)
     monkeypatch.setattr(main, "start_scheduler", lambda: _DummyScheduler())
     return main.create_app()
 
@@ -121,6 +122,7 @@ def test_guest_grant_404_when_flag_off(tmp_path: Path, monkeypatch) -> None:
 
 
 def test_guest_cookie_passes_site_gate_as_guest(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("HOME_TZ", "America/Vancouver")
     app = _load_app(tmp_path, monkeypatch, site_password="den-word")
 
     with TestClient(app) as client:
@@ -137,6 +139,7 @@ def test_guest_cookie_passes_site_gate_as_guest(tmp_path: Path, monkeypatch) -> 
         me = client.get("/api/me")
         assert me.status_code == 200
         assert me.json()["user"] is None
+        assert "X-Room-Timezone" not in me.headers
         assert me.json()["guest"] is True
 
 

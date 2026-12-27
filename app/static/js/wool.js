@@ -38,6 +38,7 @@ export const sceneMethods = {
       eventQueue: [],
       eventDraining: false,
       pendingStashEventId: null,
+      stashResponses: new Map(),
       ballResetTimer: null,
       seenEventIds: new Set(),
       seenEventOrder: [],
@@ -53,7 +54,8 @@ export const sceneMethods = {
     const scene = document.getElementById("wool-scene");
     if (!scene) return;
     this._woolApplyHour();
-    this._woolHourTimer = setInterval(() => this._woolApplyHour(), 60000);
+    this._woolHourTimer = setInterval(() => this._woolApplyHour(), 10000);
+    document.addEventListener("visibilitychange", () => this._woolApplyHour());
     this._woolBindDog(scene);
     if (this.pet && !this.guest) {
       await Promise.all([this._woolLoadShelf(), this._woolLoadNotes()]);
@@ -103,15 +105,15 @@ export const sceneMethods = {
   _woolApplyHour() {
     const scene = document.getElementById("wool-scene");
     if (!scene) return;
-    const h = this.currentHour ?? (new Date().getHours() + new Date().getMinutes() / 60);
+    const h = this.roomHour();
     const band = h >= 7 && h < 17 ? "day" : (h >= 17 && h < 21) || (h >= 5 && h < 7) ? "dusk" : "night";
     scene.dataset.time = band;
-    scene.classList.toggle("dogsleep", h >= 23 || h < 5);
+    this.roomAsleep = h >= 23 || h < 5;
+    scene.classList.toggle("dogsleep", this.roomAsleep);
   },
   woolIsNight() {
     // "Night" for behavior = the cat is down for the night, not room light.
-    const scene = document.getElementById("wool-scene");
-    return scene ? scene.classList.contains("dogsleep") : false;
+    return this.roomAsleep;
   },
 
   // ---- idle: sparse ambient aliveness, never a metronome ----
@@ -145,12 +147,30 @@ export const sceneMethods = {
         }
       } else if (roll < 0.85) {
         this._woolFlash("earflick", 500);
+      } else if (!sideEyeing && (this.woolHearts.length || this.woolNotes.length)) {
+        this._woolTraceGlance();
       } else if (!sideEyeing) {
         // a slow look-away, held for a breath, then back
         this._woolFlash("sideeye", 1700);
       }
     }
     this._woolIdleSchedule();
+  },
+  _woolTraceGlance() {
+    const scene = document.getElementById("wool-scene");
+    if (!scene || scene.dataset.time === "night" || this.pet?.visit?.role === "away") return;
+    if (this.actingAction || this._wool.eventDraining || this._wool.eventQueue.length) return;
+    if (scene.matches(".stroking, .happy, .sideeye, .pose-focusmote, .headtilt, .shakeoff")) return;
+    const eyes = document.getElementById("dog-eyes");
+    const target = scene.querySelector(this.woolHearts.length ? ".heartwait" : ".notepaper");
+    if (!eyes || !target) return;
+    const from = eyes.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const dx = to.x + to.width / 2 - (from.x + from.width / 2);
+    const dy = to.y + to.height / 2 - (from.y + from.height / 2);
+    const scale = 6 / Math.max(6, Math.hypot(dx, dy));
+    eyes.style.setProperty("--trace-look", `translate(${dx * scale}px, ${dy * scale}px)`);
+    this._woolFlash("tracegaze", 1700);
   },
 
   // ---- gait: mood picks the gait ----
@@ -161,10 +181,20 @@ export const sceneMethods = {
   },
 
   // ---- helpers ----
+  // A line lingers at least as long as it takes to read (~60ms a
+  // character), so a long one is not cut off by a short caller timer.
   _woolSay(line, ms = 5000) {
     this.woolLine = line;
     clearTimeout(this._woolLineTimer);
-    this._woolLineTimer = setTimeout(() => (this.woolLine = ""), ms);
+    const linger = Math.min(20000, Math.max(ms, (line || "").length * 60));
+    this._woolLineTimer = setTimeout(() => (this.woolLine = ""), linger);
+  },
+  // What the speech line shows. Body-language lines arrive wrapped in
+  // asterisks ("*a heart settles on the lamp*"); the wrapper is a wire
+  // convention, not something to read, so it is dropped at display time.
+  woolSpeech() {
+    const raw = this.woolLine || this.lastResponse?.text || "";
+    return raw.replace(/\*([^*\n]+)\*/g, "$1");
   },
   _woolFlash(cls, ms) {
     const scene = document.getElementById("wool-scene");
@@ -188,6 +218,7 @@ export const sceneMethods = {
     const w = this._wool;
     if (w.busy) return false;
     w.busy = true;
+    document.getElementById("wool-scene")?.classList.remove("tracegaze");
     try { await fn(); } finally {
       w.busy = false;
       // rooms fill slowly — but they do fill: refresh the shelf and rug
@@ -397,6 +428,10 @@ export const sceneMethods = {
     this._woolSay(this.voice?.wool?.lump_joke || "", 4500);
     this._woolFlash("sideeye", 1600);
   },
+  dismissCue(kind) {
+    this[kind + "Known"] = true;
+    try { localStorage.setItem("woolroom_" + kind + "_known", "1"); } catch (_) {}
+  },
   woolLampTap(who) {
     if (who === "self") {
       if (this.woolHearts.length) {
@@ -416,6 +451,8 @@ export const sceneMethods = {
       this._woolSay(this.voice?.wool?.lamp_self_known || "", 3000);
       return;
     }
+    if (!this.hasPartner()) return;
+    this.dismissCue("lamp");
     const heart = document.getElementById("lamp-heart");
     if (heart) {
       heart.classList.remove("show");
@@ -487,20 +524,46 @@ export const sceneMethods = {
       });
     } catch (_) { /* unseen again next load — worst case it waits longer */ }
   },
+  // A tapped note unfolds and stays open — no timer — until it is put away
+  // (its ×, or Escape). Focus moves to the × so a keyboard or screen-reader
+  // user hears the note and holds the way to dismiss it.
   woolNoteTap(note) {
     const name = this.applyAlias(note.by_display_name) || "your other human";
-    this._woolSay(`“${note.text}” — ${name}, left for you`, 6500);
+    this.woolOpenNote = { event_id: note.event_id, text: note.text, name };
     this.woolNotes = this.woolNotes.filter((n) => n.event_id !== note.event_id);
     this._woolMarkSeen(note);
     if (!this._wool.busy && !this.woolIsNight()) this._woolFlash("earflick", 500);
+    this.$nextTick(() => {
+      document.querySelector(".note-open-close")?.focus({ preventScroll: true });
+    });
+  },
+  woolNoteCover(open) {
+    for (const el of document.querySelectorAll("#wool-scene :is(.sunbtn, .moonbtn, .shelfg .hotspot)")) {
+      el.setAttribute("tabindex", open ? "-1" : "0");
+      if (open) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    }
+  },
+  woolNoteDismiss() {
+    if (!this.woolOpenNote) return;
+    const held = !!document.activeElement?.closest?.(".note-open");
+    this.woolOpenNote = null;
+    if (!held) return;
+    this.$nextTick(() => {
+      const next = [...document.querySelectorAll(".notepaper")]
+        .find((el) => el.getClientRects().length);
+      (next || document.getElementById("dogzone"))?.focus({ preventScroll: true });
+    });
   },
 
   // ---- shelf + rug patches from real kept moments ----
   async _woolLoadShelf() {
+    const petId = this.pet?.id;
     try {
       const res = await fetch(`/api/memory${this._petQs()}`, { credentials: "same-origin" });
       if (!res.ok) return;
       const mem = await res.json();
+      if (this.pet?.id !== petId) return;
       this.memory = mem;
       this.woolShelf = (mem.moments || []).slice(0, 3).map((m) => ({
         fragment: m.fragment,

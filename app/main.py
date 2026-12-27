@@ -533,9 +533,9 @@ def create_app(
     @app.get("/access", name="site_access_page", response_model=None)
     async def access(request: Request) -> Response:
         namespace = request.app.state.auth_namespace
-        if not site_access_enabled():
+        if not site_access_enabled() and not guest_access_enabled():
             return RedirectResponse(url="/", status_code=303)
-        if has_site_access(
+        if site_access_enabled() and has_site_access(
             request.cookies.get(namespace.site_access_cookie),
             namespace,
         ):
@@ -547,6 +547,8 @@ def create_app(
         resp = Response(
             content=_render_site_identity(
                 _ACCESS_HTML.replace(
+                    "__OWNER_GATE__", "true" if site_access_enabled() else "false",
+                ).replace(
                     "__GUEST_OPEN__",
                     "true" if guest_access_enabled() else "false",
                 )

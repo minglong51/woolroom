@@ -1,6 +1,6 @@
 # woolroom — Low-Level Design
 
-**Refreshed:** 2026-09-04 (site identity composition boundary)
+**Refreshed:** 2026-12-26 (optional room clock and overnight playdate gate)
 
 Module-level contract for the public tree. Companion to
 [docs/design/HLD.md](HLD.md); pack format details live in
@@ -44,6 +44,7 @@ code is right and this doc is stale.
   continuation accepts only same-origin absolute paths in both the server
   redirect and inline client, and successful site-password authentication
   clears the guest cookie before the browser continues as an owner.
+  When guest mode is open, `/access` also offers the demo on ungated sites.
   Serves `/` with `INDEX_VOICE` substituted and
   `?v=<APP_VERSION>` cache-busted statics (immutable when the version
   matches, revalidate otherwise); `/api/voice` and `/api/packs` ride the
@@ -82,6 +83,13 @@ code is right and this doc is stale.
   engage), mood nudge + quirk effect, scene-fx modifier resolution, milestone
   promotion, `respond()`, and the post-commit room broadcasts. Raises
   `HTTPException` — its 409/422 shapes are the endpoint's contract.
+  After receipt replay, `room_asleep()` rejects new non-message actions
+  with 409 from 23:00 until 05:00 only when `HOME_TZ` is configured.
+  `POST /api/visit` checks the same rule before starting a playdate or
+  recording its events. Without a zone, mood, daily facts and scheduled
+  jobs still use UTC. A trimmed ♥ is stored as
+  `heart` for journal and moment selection. It uses message delivery and
+  unseen-note retrieval without advancing speech milestones.
 - `respond.py` — the only entry routes call: ignore check (sleeping /
   `ignore_rate`) → LLM attempt → validator → phrasebook fallback;
   utterance rate limit (≤1 per pet per 5 min; `*...*` body lines exempt).
@@ -284,8 +292,12 @@ code is right and this doc is stale.
   responses captured under an older generation cannot populate the new
   context even when both users can see the same pet. Boot also fetches the
   public adoption-default DTO and seeds primary/secondary coat selection from it.
-- `js/wool.js` — the scene core: boot, the light-not-dye clock, motion
-  primitives and locomotion, touch resolution, presentation reads
+- `js/wool.js` — the scene core: boot, the light-not-dye clock
+  synchronized from `X-Room-Time` (UTC) on `/api/me`. Only signed-in users
+  with explicit `HOME_TZ` receive `X-Room-Timezone`. Without that header,
+  the browser uses its local zone for lighting, sleep and playdate gating.
+  The scene core also handles motion primitives and locomotion,
+  touch resolution, presentation reads
   (traces, rig style, poses). A matching card supplies the active pet's
   pronoun. Its former siblings, same component
   `this`: `js/woolvisits.js` (the door next door + playdate

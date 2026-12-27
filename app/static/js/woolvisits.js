@@ -5,17 +5,18 @@
 export const woolVisitMethods = {
   // ── the door next door ──
   doorState() {
-    return this.pet?.sibling?.animation_state === "sleeping" ? "asleep" : "awake";
+    return this.roomAsleep || this.pet?.sibling?.animation_state === "sleeping" ? "asleep" : "awake";
   },
   doorUndiscovered() {
     if (this.guest || !this.pet?.sibling) return false;
-    try { return localStorage.getItem("woolroom_door_known") !== "1"; } catch (_) { return false; }
+    return !this.roomAsleep && !this.doorKnown;
   },
   woolDoorTap() {
     // Tap = you cross. Double-tap = this room's little one comes along.
     // The single crossing waits out the double-tap window — a deliberate
     // 280ms so the two intentions never fire as each other.
     if (this.guest || !this.pet?.sibling) return;
+    if (!this.roomAsleep) this.dismissCue("door");
     if (this._doorTapTimer) {
       clearTimeout(this._doorTapTimer);
       this._doorTapTimer = null;

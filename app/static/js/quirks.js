@@ -111,7 +111,6 @@ export const quirkMethods = {
       if (!this.pickedQuirks.length) {
         return [
           "pick two permanent habits",
-          "they should feel small, specific, and lived-in",
         ];
       }
       return this.pickedQuirks
@@ -180,9 +179,9 @@ export const quirkMethods = {
     },
 
     landingNotePrimary() {
-      if (this.hasPendingInvite()) return "this should take you straight into the shared room, not into adoption.";
+      if (this.hasPendingInvite()) return "your place in the room is waiting.";
       if (this.openSignup) return "the second human joins later with an invite link.";
-      return "no name field by design — typing a new name would just create a duplicate account.";
+      return "your link remembers your name.";
     },
 
     landingNoteSecondary() {

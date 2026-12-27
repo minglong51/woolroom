@@ -27,6 +27,10 @@ export const presenceMethods = {
       } catch (_) { /* network blip — keep local state, retry on next set */ }
     },
 
+    hasPartner() {
+      return this.pet?.participant_count >= 2;
+    },
+
     partnerDisplayNames() {
       const all = Array.isArray(this.pet?.household_names) ? this.pet.household_names : [];
       const self = this.user?.display_name;
@@ -173,14 +177,14 @@ export const presenceMethods = {
     },
 
     inviteCardTitle() {
-      if ((this.pet?.participant_count || 0) >= 2) {
+      if (this.hasPartner()) {
         return "the room is shared now.";
       }
       return "one key is still waiting for the other human.";
     },
 
     inviteCardNote() {
-      if ((this.pet?.participant_count || 0) >= 2) {
+      if (this.hasPartner()) {
         return this.voice?.presence?.invite_note_shared || "";
       }
       return "when they arrive, this stops being yours alone.";

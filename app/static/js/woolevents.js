@@ -32,6 +32,7 @@ export const woolEventMethods = {
       step?.mode === "stash" && step?.relation === "after"
     ))) {
       w.pendingStashEventId = event.id;
+      w.stashResponses.set(event.id, null);
     }
     this._woolDrainSceneEvents();
   },
@@ -177,6 +178,11 @@ export const woolEventMethods = {
           ),
         };
         await this._woolRunSceneEvent(runnableEvent);
+        const line = w.stashResponses.get(event.id);
+        w.stashResponses.delete(event.id);
+        if (line && this._wool === w) {
+          this._showResponse(line.text, line.isUtterance, line.durationMs, line.meta);
+        }
         if (event?.id?.startsWith("action:")) {
           this._woolRememberReturnCue(`trace:${event.id.slice(7)}`);
         }
